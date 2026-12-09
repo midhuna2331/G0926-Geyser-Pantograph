@@ -199,6 +199,18 @@ export class HUD {
     }
   }
 
+  updateTracingDisplay(tracing, minCoverage = 0.85) {
+    if (this.els.progressValue) {
+      this.els.progressValue.textContent = `${tracing.getCoveragePercent()}%`;
+    }
+    if (this.els.accuracyValue) {
+      this.els.accuracyValue.textContent = `${tracing.accuracy}%`;
+    }
+    if (this.els.completeBtn) {
+      this.els.completeBtn.classList.toggle('pulse-ready', tracing.coverage >= minCoverage);
+    }
+  }
+
   setToast(message, tone = 'cyan') {
     if (!this.els.statusToast) return;
     this.els.statusToast.textContent = message;

@@ -1,6 +1,7 @@
 import { getLevelById } from './Levels.js';
 import { Blueprint } from './Blueprint.js';
 import { Pantograph } from './Pantograph.js';
+import { Tracing } from './Tracing.js';
 import { Timer } from './Timer.js';
 import { Score } from './Score.js';
 
@@ -24,6 +25,7 @@ export class GameEngine {
     this.level = getLevelById(1);
     this.blueprint = new Blueprint(this.level);
     this.pantograph = new Pantograph();
+    this.tracing = new Tracing(this.blueprint, this.level);
     this.timer = new Timer(this.level.timeLimit);
     this.score = new Score();
 
@@ -145,10 +147,10 @@ export class GameEngine {
   }
 
   onStylusMoved(x, y, isTracing) {
-    // Tracing evaluator hooked in Commit 18
-    void x;
-    void y;
-    void isTracing;
+    if (!isTracing || !this.tracing) return;
+    this.tracing.evaluateSample(x, y);
+    this.hud.updateTracingDisplay(this.tracing, this.level.minCompletionCoverage);
+    this.blueprint.renderHologramPreview(this.hud.els.blueprintCanvas, this.tracing);
   }
 
   resize() {
@@ -173,6 +175,7 @@ export class GameEngine {
     this.score.reset();
 
     this.resize();
+    this.tracing = new Tracing(this.blueprint, this.level);
     if (this.blueprint.worldNodes.length > 0) {
       const startNode = this.blueprint.worldNodes[0];
       this.pantograph.snapTo(startNode.x, startNode.y);
@@ -182,7 +185,8 @@ export class GameEngine {
     this.hud.updateTimerDisplay(this.timer);
     this.hud.updateScoreDisplay(this.score);
     this.hud.updateComboDisplay(this.score);
-    this.blueprint.renderHologramPreview(this.hud.els.blueprintCanvas, null);
+    this.hud.updateTracingDisplay(this.tracing, this.level.minCompletionCoverage);
+    this.blueprint.renderHologramPreview(this.hud.els.blueprintCanvas, this.tracing);
 
     this.paused = false;
     this.running = true;
@@ -199,10 +203,13 @@ export class GameEngine {
 
   resetTrace() {
     if (!this.running) return;
+    this.tracing.reset();
     if (this.blueprint.worldNodes.length > 0) {
       const startNode = this.blueprint.worldNodes[0];
       this.pantograph.snapTo(startNode.x, startNode.y);
     }
+    this.hud.updateTracingDisplay(this.tracing, this.level.minCompletionCoverage);
+    this.blueprint.renderHologramPreview(this.hud.els.blueprintCanvas, this.tracing);
     this.hud.setToast('Trace reset to start node', 'cyan');
   }
 
@@ -226,7 +233,7 @@ export class GameEngine {
 
   render() {
     this.ctx.clearRect(0, 0, this.width, this.height);
-    this.blueprint.renderBoard(this.ctx, null, this.time);
+    this.blueprint.renderBoard(this.ctx, this.tracing, this.time);
     this.pantograph.render(this.ctx, this.time);
   }
 }
