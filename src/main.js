@@ -3,6 +3,7 @@ import './styles/menu.css';
 import './styles/game.css';
 import { ScreenManager } from './components/Screens.js';
 import { LevelSelector } from './components/LevelSelector.js';
+import { Environment } from './game/Environment.js';
 import { renderBrandBadge } from './utils/Icons.js';
 
 /**
@@ -34,7 +35,30 @@ if (typeof document !== 'undefined') {
   const root = document.getElementById('app');
   if (root) {
     const shell = createAppShell(root);
+    const environment = new Environment();
     let levelSelector = null;
+
+    const resizeBg = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      shell.bgCanvas.width = Math.floor(shell.shell.clientWidth * dpr);
+      shell.bgCanvas.height = Math.floor(shell.shell.clientHeight * dpr);
+      const ctx = shell.bgCanvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    resizeBg();
+    window.addEventListener('resize', resizeBg);
+
+    let lastTime = performance.now();
+    const bgLoop = (now) => {
+      const dt = Math.min((now - lastTime) / 1000, 0.05);
+      lastTime = now;
+      environment.update(dt);
+      const ctx = shell.bgCanvas.getContext('2d');
+      environment.render(ctx, shell.shell.clientWidth, shell.shell.clientHeight);
+      requestAnimationFrame(bgLoop);
+    };
+    requestAnimationFrame(bgLoop);
+
     const screens = new ScreenManager({
       ...shell,
       onPlay: () => {
@@ -49,6 +73,7 @@ if (typeof document !== 'undefined') {
         screens.showMainMenu(renderBrandBadge('hero'));
       },
       onSelectLevel: (levelId) => {
+        environment.setTheme(levelId);
         shell.levelLayer.dataset.selectedLevel = String(levelId);
       },
     });
