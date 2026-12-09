@@ -37,8 +37,65 @@ export class GameEngine {
 
     this.width = 1280;
     this.height = 720;
+    this.keysDown = new Set();
+    this.keyboardSpeed = 285;
 
     this.bindPointerEvents();
+    this.bindKeyboardEvents();
+  }
+
+  bindKeyboardEvents() {
+    this._onKeyDown = (e) => {
+      if (e.target && ['INPUT', 'TEXTAREA'].includes(e.target.tagName)) return;
+      const key = e.key.toLowerCase();
+
+      if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(key)) {
+        if (this.running) e.preventDefault();
+      }
+
+      if (key === 'r' && this.running && !this.paused) {
+        this.resetTrace();
+        return;
+      }
+
+      if ((key === 'p' || key === 'escape') && this.running) {
+        this.togglePause?.();
+        return;
+      }
+
+      if (key === 'enter' && this.running && !this.paused) {
+        this.attemptCompleteShape?.();
+        return;
+      }
+
+      this.keysDown.add(key);
+    };
+
+    this._onKeyUp = (e) => {
+      this.keysDown.delete(e.key.toLowerCase());
+    };
+
+    window.addEventListener('keydown', this._onKeyDown);
+    window.addEventListener('keyup', this._onKeyUp);
+  }
+
+  handleKeyboardMovement(dt) {
+    if (!this.running || this.paused) return false;
+    let dx = 0;
+    let dy = 0;
+    if (this.keysDown.has('arrowleft') || this.keysDown.has('a')) dx -= 1;
+    if (this.keysDown.has('arrowright') || this.keysDown.has('d')) dx += 1;
+    if (this.keysDown.has('arrowup') || this.keysDown.has('w')) dy -= 1;
+    if (this.keysDown.has('arrowdown') || this.keysDown.has('s')) dy += 1;
+
+    if (dx === 0 && dy === 0) return false;
+
+    const len = Math.hypot(dx, dy);
+    const speed = this.keysDown.has('shift') ? this.keyboardSpeed * 1.45 : this.keyboardSpeed;
+    this.pantograph.moveBy((dx / len) * speed * dt, (dy / len) * speed * dt);
+    this.pantograph.active = true;
+    this.onStylusMoved(this.pantograph.x, this.pantograph.y, true);
+    return true;
   }
 
   bindPointerEvents() {
@@ -163,6 +220,7 @@ export class GameEngine {
 
   update(dt) {
     this.time += dt;
+    this.handleKeyboardMovement(dt);
     this.pantograph.update(dt);
   }
 
