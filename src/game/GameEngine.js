@@ -268,6 +268,9 @@ export class GameEngine {
     this.score.reset();
     this.steam.reset(this.level);
     this.particles.clear();
+    this.keysDown.clear();
+    this.pointerDown = false;
+    this.pantograph.active = false;
 
     this.resize();
     this.tracing = new Tracing(this.blueprint, this.level);
