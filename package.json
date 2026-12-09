@@ -1,0 +1,16 @@
+{
+  "name": "g0926-geyser-pantograph",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A polished fantasy 2D mechanical puzzle game featuring steam-powered pantograph tracing, geothermal environments, and two challenging levels.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node --test tests/*.test.js"
+  },
+  "devDependencies": {
+    "vite": "^6.0.0"
+  }
+}
