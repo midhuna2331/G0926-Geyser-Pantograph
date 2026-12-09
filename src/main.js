@@ -50,8 +50,13 @@ if (typeof document !== 'undefined') {
     window.addEventListener('pointerdown', unlockAudio, { once: true });
     window.addEventListener('keydown', unlockAudio, { once: true });
 
+    let screens = null;
     const hud = new HUD({
       hudLayer: shell.hudLayer,
+      onPause: () => {
+        audio.playClick();
+        engine?.pause();
+      },
       onReset: () => {
         audio.playClick();
         engine?.resetTrace();
@@ -68,6 +73,29 @@ if (typeof document !== 'undefined') {
       environment,
       audio,
     });
+
+    engine.callbacks.onPauseChange = (isPaused) => {
+      if (isPaused) {
+        screens.showPauseModal({
+          levelName: engine.level.name,
+          onResume: () => {
+            audio.playClick();
+            engine.resume();
+          },
+          onRestart: () => {
+            audio.playClick();
+            engine.startLevel(engine.level.id);
+          },
+          onMainMenu: () => {
+            audio.playClick();
+            engine.stop();
+            screens.showMainMenu(renderBrandBadge('hero'));
+          },
+        });
+      } else {
+        screens.closeModal();
+      }
+    };
 
     const resizeBg = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -91,9 +119,10 @@ if (typeof document !== 'undefined') {
     };
     requestAnimationFrame(bgLoop);
 
-    const screens = new ScreenManager({
+    screens = new ScreenManager({
       ...shell,
       onPlay: () => {
+        audio.playClick();
         screens.hideAllScreens();
         levelSelector.render();
       },

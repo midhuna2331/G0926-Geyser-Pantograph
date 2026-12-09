@@ -22,6 +22,7 @@ export class GameEngine {
       onLevelComplete: onLevelComplete || (() => {}),
       onGameOver: onGameOver || (() => {}),
       onExitToMenu: onExitToMenu || (() => {}),
+      onPauseChange: null,
     };
 
     this.level = getLevelById(1);
@@ -303,8 +304,31 @@ export class GameEngine {
 
   stop() {
     this.running = false;
+    this.paused = false;
     cancelAnimationFrame(this.rafId);
     this.ctx.clearRect(0, 0, this.width, this.height);
+    this.hud.hide();
+  }
+
+  pause() {
+    if (!this.running || this.paused) return;
+    this.paused = true;
+    this.pointerDown = false;
+    this.pantograph.active = false;
+    this.keysDown.clear();
+    this.callbacks.onPauseChange?.(true);
+  }
+
+  resume() {
+    if (!this.running || !this.paused) return;
+    this.paused = false;
+    this.lastFrameTime = performance.now();
+    this.callbacks.onPauseChange?.(false);
+  }
+
+  togglePause() {
+    if (this.paused) this.resume();
+    else this.pause();
   }
 
   resetTrace() {

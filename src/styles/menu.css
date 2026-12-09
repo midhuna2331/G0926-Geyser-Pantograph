@@ -390,6 +390,34 @@
   overflow-y: auto;
   padding: 28px;
   animation: modalFadeIn 0.28s var(--ease-snappy);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  text-align: center;
+}
+
+.modal-subtitle {
+  color: var(--text-muted);
+  font-size: 0.95rem;
+}
+
+.modal-actions-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.modal-actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: center;
+  margin-top: 10px;
+}
+
+.modal-actions-row > button {
+  flex: 1 1 150px;
 }
 
 @media (max-width: 780px) {

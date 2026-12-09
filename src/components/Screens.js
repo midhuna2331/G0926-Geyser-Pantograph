@@ -76,4 +76,50 @@ export class ScreenManager {
     this.menuLayer?.classList.add('hidden');
     this.levelLayer?.classList.add('hidden');
   }
+
+  closeModal() {
+    this.modalLayer?.classList.add('hidden');
+    if (this.modalLayer) this.modalLayer.innerHTML = '';
+  }
+
+  showPauseModal({ levelName, onResume, onRestart, onMainMenu }) {
+    this.modalLayer.classList.remove('hidden');
+    this.modalLayer.innerHTML = `
+      <div class="panel-metallic modal-dialog modal-pause" role="dialog" aria-modal="true" aria-label="Game Paused">
+        <span class="section-eyebrow">WORKSHOP STANDBY</span>
+        <h2 class="section-title">Game Paused</h2>
+        <p class="modal-subtitle">${levelName || 'Current Expedition'}</p>
+        <div class="modal-actions-stack" id="pause-actions-slot"></div>
+      </div>
+    `;
+    const slot = this.modalLayer.querySelector('#pause-actions-slot');
+    slot.append(
+      createGoldButton({
+        id: 'btn-pause-resume',
+        label: 'Resume Tracing',
+        icon: Icons.play,
+        onClick: () => {
+          this.closeModal();
+          onResume?.();
+        },
+      }),
+      createNavyButton({
+        id: 'btn-pause-restart',
+        label: 'Restart Level',
+        icon: Icons.refresh,
+        onClick: () => {
+          this.closeModal();
+          onRestart?.();
+        },
+      }),
+      createNavyButton({
+        id: 'btn-pause-menu',
+        label: 'Main Menu',
+        onClick: () => {
+          this.closeModal();
+          onMainMenu?.();
+        },
+      }),
+    );
+  }
 }
