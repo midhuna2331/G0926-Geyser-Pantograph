@@ -521,6 +521,91 @@
   font-size: 0.95rem;
 }
 
+/* Leaderboard */
+.modal-wide {
+  width: min(620px, 94vw);
+}
+
+.lb-filters {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+
+.lb-filter {
+  padding: 7px 14px;
+  font-size: 0.84rem;
+}
+
+.lb-filter.active {
+  border-color: var(--cyan-glow);
+  box-shadow: 0 0 14px rgba(25, 230, 255, 0.35);
+  color: var(--cyan-core);
+}
+
+.lb-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 300px;
+  overflow-y: auto;
+  text-align: left;
+}
+
+.lb-empty {
+  padding: 24px;
+  text-align: center;
+  color: var(--text-muted);
+  background: rgba(6, 17, 38, 0.6);
+  border-radius: 12px;
+}
+
+.lb-row {
+  display: grid;
+  grid-template-columns: 38px 1fr auto 74px;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: rgba(8, 22, 48, 0.86);
+  border: 1px solid rgba(228, 169, 56, 0.28);
+}
+
+.lb-row.lb-top {
+  border-color: var(--gold-bright);
+  background: linear-gradient(90deg, rgba(255, 217, 112, 0.14), rgba(8, 22, 48, 0.9));
+}
+
+.lb-rank {
+  font-family: var(--font-num);
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: var(--gold-bright);
+}
+
+.lb-player {
+  display: flex;
+  flex-direction: column;
+}
+
+.lb-player small {
+  color: var(--text-muted);
+  font-size: 0.78rem;
+}
+
+.lb-stars {
+  display: flex;
+  gap: 2px;
+}
+
+.lb-score {
+  text-align: right;
+  font-family: var(--font-num);
+  font-weight: 700;
+  font-size: 1.15rem;
+  color: var(--cyan-core);
+}
+
 @media (max-width: 780px) {
   .level-cards-grid {
     grid-template-columns: 1fr;

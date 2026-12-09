@@ -162,6 +162,13 @@ if (typeof document !== 'undefined') {
         screens.hideAllScreens();
         levelSelector.render();
       },
+      onLeaderboard: () => {
+        audio.playClick();
+        screens.showLeaderboardModal([], {
+          onClear: () => audio.playClick(),
+          onClose: () => audio.playClick(),
+        });
+      },
     });
     levelSelector = new LevelSelector({
       levelLayer: shell.levelLayer,

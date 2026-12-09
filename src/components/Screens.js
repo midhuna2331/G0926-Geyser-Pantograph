@@ -274,4 +274,95 @@ export class ScreenManager {
       }),
     );
   }
+
+  showLeaderboardModal(entries = [], { onClear, onClose }) {
+    this.modalLayer.classList.remove('hidden');
+    let filter = 'all';
+
+    const renderList = () => {
+      const filtered = entries
+        .filter((e) => filter === 'all' || Number(e.levelId) === Number(filter))
+        .slice(0, 10);
+
+      const listBody = this.modalLayer.querySelector('#leaderboard-rows');
+      if (!listBody) return;
+      if (filtered.length === 0) {
+        listBody.innerHTML = `<div class="lb-empty">No expedition records yet. Complete a blueprint to claim the top rank!</div>`;
+        return;
+      }
+
+      listBody.innerHTML = filtered
+        .map(
+          (entry, idx) => `
+          <div class="lb-row ${idx === 0 ? 'lb-top' : ''}">
+            <span class="lb-rank">#${idx + 1}</span>
+            <div class="lb-player">
+              <strong>${this.escapeHtml(entry.name || 'Artificer')}</strong>
+              <small>Level ${entry.levelId} &bull; ${entry.accuracy}% acc</small>
+            </div>
+            <div class="lb-stars">${[1, 2, 3].map((s) => `<span class="star-pip ${s <= entry.stars ? 'earned' : ''}">${Icons.star}</span>`).join('')}</div>
+            <span class="lb-score">${Number(entry.score).toLocaleString('en-US')}</span>
+          </div>
+        `,
+        )
+        .join('');
+    };
+
+    this.modalLayer.innerHTML = `
+      <div class="panel-metallic modal-dialog modal-wide" role="dialog" aria-modal="true" aria-label="Leaderboard">
+        <span class="section-eyebrow">HALL OF ARTIFICERS</span>
+        <h2 class="section-title">Local Leaderboard</h2>
+
+        <div class="lb-filters">
+          <button type="button" class="btn-navy lb-filter active" data-filter="all">All Levels</button>
+          <button type="button" class="btn-navy lb-filter" data-filter="1">Level 1</button>
+          <button type="button" class="btn-navy lb-filter" data-filter="2">Level 2</button>
+        </div>
+
+        <div class="lb-list" id="leaderboard-rows"></div>
+
+        <div class="modal-actions-row" id="lb-actions-slot"></div>
+      </div>
+    `;
+
+    renderList();
+
+    this.modalLayer.querySelectorAll('.lb-filter').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        this.modalLayer.querySelectorAll('.lb-filter').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        filter = btn.dataset.filter;
+        renderList();
+      });
+    });
+
+    const slot = this.modalLayer.querySelector('#lb-actions-slot');
+    slot.append(
+      createNavyButton({
+        id: 'btn-lb-clear',
+        label: 'Clear Records',
+        onClick: () => {
+          entries = [];
+          onClear?.();
+          renderList();
+        },
+      }),
+      createGoldButton({
+        id: 'btn-lb-close',
+        label: 'Close',
+        onClick: () => {
+          this.closeModal();
+          onClose?.();
+        },
+      }),
+    );
+  }
+
+  escapeHtml(text) {
+    return String(text)
+      .replaceAll('&', '&amp;')
+      .replaceAll('<', '&lt;')
+      .replaceAll('>', '&gt;')
+      .replaceAll('"', '&quot;');
+  }
 }
