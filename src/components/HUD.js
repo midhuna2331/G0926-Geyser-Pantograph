@@ -177,6 +177,17 @@ export class HUD {
     this.hudLayer.classList.add('hidden');
   }
 
+  updateTimerDisplay(timer) {
+    if (!this.els.timerValue) return;
+    this.els.timerValue.textContent = timer.format();
+    this.els.timerPill?.classList.toggle('timer-urgent', timer.isUrgent());
+  }
+
+  updateScoreDisplay(score) {
+    if (!this.els.scoreValue) return;
+    this.els.scoreValue.textContent = score.getFormatted();
+  }
+
   setToast(message, tone = 'cyan') {
     if (!this.els.statusToast) return;
     this.els.statusToast.textContent = message;
