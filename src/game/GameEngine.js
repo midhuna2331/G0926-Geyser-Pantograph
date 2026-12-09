@@ -253,6 +253,11 @@ export class GameEngine {
 
     this.blueprint.updateLayout(this.width, this.height);
     this.pantograph.configureForBoard(this.blueprint.boardRect, this.width, this.height);
+    const clamped = this.pantograph.clampToBounds(this.pantograph.x, this.pantograph.y);
+    this.pantograph.x = clamped.x;
+    this.pantograph.y = clamped.y;
+    this.pantograph.targetX = clamped.x;
+    this.pantograph.targetY = clamped.y;
   }
 
   startLevel(levelId) {

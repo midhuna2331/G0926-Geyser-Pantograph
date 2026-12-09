@@ -11,10 +11,12 @@ export class Blueprint {
 
   updateLayout(canvasWidth, canvasHeight) {
     // Center board comfortably between Blueprint panel (left) and Level Info panel (right)
-    const maxW = Math.min(540, canvasWidth * 0.44);
-    const maxH = Math.min(430, canvasHeight * 0.57);
-    const w = Math.max(300, maxW);
-    const h = Math.max(250, Math.min(maxH, w * 0.8));
+    const sideReserve = canvasWidth > 820 ? (canvasWidth < 1120 ? 390 : 490) : 48;
+    const availW = Math.max(260, canvasWidth - sideReserve);
+    const maxW = Math.min(540, availW, canvasWidth * 0.46);
+    const maxH = Math.min(430, canvasHeight * 0.56);
+    const w = Math.max(250, maxW);
+    const h = Math.max(220, Math.min(maxH, w * 0.8));
     const cx = canvasWidth * 0.5;
     const cy = canvasHeight * 0.49;
     const x = cx - w / 2;
