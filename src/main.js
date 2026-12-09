@@ -1,6 +1,7 @@
 import './styles/main.css';
 import './styles/menu.css';
 import './styles/game.css';
+import { ScreenManager } from './components/Screens.js';
 
 /**
  * Bootstrap responsive game viewport container and layers.
@@ -30,6 +31,8 @@ export function createAppShell(root) {
 if (typeof document !== 'undefined') {
   const root = document.getElementById('app');
   if (root) {
-    createAppShell(root);
+    const shell = createAppShell(root);
+    const screens = new ScreenManager(shell);
+    screens.showMainMenu('<h1>GEYSER PANTOGRAPH</h1>');
   }
 }
