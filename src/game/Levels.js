@@ -67,6 +67,13 @@ export const LEVELS = [
     scoreThresholds: { twoStar: 600, threeStar: 1100 },
     nodes: buildGearNodes(8, 0.72, 0.55, 0.13),
     closedCircuit: true,
+    guided: true,
+    guideSteps: [
+      'Pass 1/4: Drag from the pulsing cyan beacon along the upper-right gear teeth.',
+      'Pass 2/4: Follow the dashed circuit down the right flank smoothly.',
+      'Pass 3/4: Sweep across the lower gear arc. Avoid any orange warning vents!',
+      'Pass 4/4: Trace up the left side back to the crown to finish the circuit!',
+    ],
     guideHint: 'Hold & drag (or use Arrow/WASD keys) from node to node around the gear.',
   },
   {

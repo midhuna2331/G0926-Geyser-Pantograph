@@ -201,7 +201,20 @@ export class Blueprint {
       ctx.shadowBlur = 0;
     }
 
-    // Node markers
+    // Node markers & guided direction pulse
+    if (this.levelConfig.guided && tracingState.currentSegmentIndex < this.segments.length) {
+      const activeSeg = this.segments[tracingState.currentSegmentIndex];
+      if (activeSeg) {
+        const pulse = 0.4 + Math.sin(time * 6) * 0.25;
+        ctx.strokeStyle = `rgba(255, 224, 102, ${pulse.toFixed(2)})`;
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(activeSeg.a.x, activeSeg.a.y);
+        ctx.lineTo(activeSeg.b.x, activeSeg.b.y);
+        ctx.stroke();
+      }
+    }
+
     for (let i = 0; i < this.worldNodes.length; i += 1) {
       const node = this.worldNodes[i];
       const isReached = i < tracingState.currentNodeIndex;

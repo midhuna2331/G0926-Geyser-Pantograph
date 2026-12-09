@@ -159,6 +159,7 @@ export class GameEngine {
       this.hud.updateScoreDisplay(this.score);
       this.audio?.playNodeCapture?.(this.score.combo);
       this.onNodeReward?.(x, y, nodePoints);
+      this.updateGuidedObjective();
     }
 
     if (result.passEvent) {
@@ -257,12 +258,28 @@ export class GameEngine {
     this.hud.updateTracingDisplay(this.tracing, this.level.minCompletionCoverage);
     this.hud.updateSteamDisplay(this.steam);
     this.blueprint.renderHologramPreview(this.hud.els.blueprintCanvas, this.tracing);
+    this.updateGuidedObjective();
 
     this.paused = false;
     this.running = true;
     this.lastFrameTime = performance.now();
     cancelAnimationFrame(this.rafId);
     this.rafId = requestAnimationFrame((t) => this.loop(t));
+  }
+
+  updateGuidedObjective() {
+    if (!this.hud?.els?.guideText) return;
+    if (this.tracing?.isShapeReady()) {
+      this.hud.els.guideText.textContent =
+        'Circuit threshold reached! Click "Complete the Shape" or press Enter!';
+      return;
+    }
+    if (this.level.guideSteps && this.tracing) {
+      const seg = this.blueprint.segments[this.tracing.currentSegmentIndex];
+      const passIdx = seg ? seg.passIndex : 0;
+      const stepText = this.level.guideSteps[passIdx] || this.level.guideHint;
+      this.hud.els.guideText.textContent = stepText;
+    }
   }
 
   stop() {
