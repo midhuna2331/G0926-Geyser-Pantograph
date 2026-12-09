@@ -6,6 +6,7 @@ import { LevelSelector } from './components/LevelSelector.js';
 import { HUD } from './components/HUD.js';
 import { Environment } from './game/Environment.js';
 import { GameEngine } from './game/GameEngine.js';
+import { AudioController } from './utils/Audio.js';
 import { renderBrandBadge } from './utils/Icons.js';
 
 /**
@@ -38,19 +39,34 @@ if (typeof document !== 'undefined') {
   if (root) {
     const shell = createAppShell(root);
     const environment = new Environment();
+    const audio = new AudioController();
     let levelSelector = null;
     let engine = null;
 
+    const unlockAudio = () => {
+      audio.ensureContext();
+      audio.startMusic();
+    };
+    window.addEventListener('pointerdown', unlockAudio, { once: true });
+    window.addEventListener('keydown', unlockAudio, { once: true });
+
     const hud = new HUD({
       hudLayer: shell.hudLayer,
-      onReset: () => engine?.resetTrace(),
-      onComplete: () => engine?.attemptCompleteShape?.(),
+      onReset: () => {
+        audio.playClick();
+        engine?.resetTrace();
+      },
+      onComplete: () => {
+        audio.playClick();
+        engine?.attemptCompleteShape?.();
+      },
     });
 
     engine = new GameEngine({
       gameCanvas: shell.gameCanvas,
       hud,
       environment,
+      audio,
     });
 
     const resizeBg = () => {

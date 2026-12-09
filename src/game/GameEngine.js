@@ -215,6 +215,7 @@ export class GameEngine {
 
     this.running = false;
     cancelAnimationFrame(this.rafId);
+    this.audio?.playVictory?.();
     const summary = {
       levelId: this.level.id,
       levelName: this.level.name,
