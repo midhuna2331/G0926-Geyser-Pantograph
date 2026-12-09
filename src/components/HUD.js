@@ -188,6 +188,17 @@ export class HUD {
     this.els.scoreValue.textContent = score.getFormatted();
   }
 
+  updateComboDisplay(score, animate = false) {
+    if (!this.els.comboValue) return;
+    this.els.comboValue.textContent = `x${score.combo}`;
+    if (animate && this.els.comboBadge) {
+      this.els.comboBadge.classList.remove('combo-pop');
+      void this.els.comboBadge.offsetWidth;
+      this.els.comboBadge.classList.add('combo-pop');
+      setTimeout(() => this.els.comboBadge?.classList.remove('combo-pop'), 240);
+    }
+  }
+
   setToast(message, tone = 'cyan') {
     if (!this.els.statusToast) return;
     this.els.statusToast.textContent = message;

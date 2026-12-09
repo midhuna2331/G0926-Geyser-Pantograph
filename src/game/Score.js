@@ -5,6 +5,7 @@ export class Score {
   constructor() {
     this.value = 0;
     this.combo = 1;
+    this.maxComboCap = 8;
     this.bestCombo = 1;
     this.cleanPasses = 0;
     this.failedPasses = 0;
@@ -16,6 +17,33 @@ export class Score {
     this.bestCombo = 1;
     this.cleanPasses = 0;
     this.failedPasses = 0;
+  }
+
+  incrementCombo() {
+    this.combo = Math.min(this.maxComboCap, this.combo + 1);
+    if (this.combo > this.bestCombo) {
+      this.bestCombo = this.combo;
+    }
+    return this.combo;
+  }
+
+  breakCombo() {
+    const previous = this.combo;
+    this.combo = 1;
+    return previous > 1;
+  }
+
+  recordPassResult({ clean, basePoints = 100 }) {
+    if (clean) {
+      this.cleanPasses += 1;
+      const gained = this.addPoints(basePoints);
+      this.incrementCombo();
+      return { clean: true, gained, combo: this.combo };
+    }
+    this.failedPasses += 1;
+    const broke = this.breakCombo();
+    const gained = this.addPoints(Math.round(basePoints * 0.35));
+    return { clean: false, broke, gained, combo: this.combo };
   }
 
   addPoints(basePoints) {
