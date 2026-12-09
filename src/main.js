@@ -54,11 +54,39 @@ if (typeof document !== 'undefined') {
     window.addEventListener('keydown', unlockAudio, { once: true });
 
     let screens = null;
+
+    const openSettings = (fromGameplay = false) => {
+      if (fromGameplay && engine?.running && !engine.paused) {
+        engine.paused = true;
+      }
+      screens.showSettingsModal(storage.getSettings(), {
+        onChange: (nextSettings) => {
+          storage.saveSettings(nextSettings);
+          audio.applySettings(nextSettings);
+          if (engine) engine.hoverAssist = Boolean(nextSettings.hoverAssist);
+        },
+        onResetProgress: () => {
+          audio.playClick();
+          storage.resetAllProgress();
+        },
+        onClose: () => {
+          audio.playClick();
+          if (fromGameplay && engine?.running && engine.paused) {
+            engine.resume();
+          }
+        },
+      });
+    };
+
     const hud = new HUD({
       hudLayer: shell.hudLayer,
       onPause: () => {
         audio.playClick();
         engine?.pause();
+      },
+      onSettings: () => {
+        audio.playClick();
+        openSettings(true);
       },
       onReset: () => {
         audio.playClick();
@@ -122,6 +150,8 @@ if (typeof document !== 'undefined') {
       },
     });
 
+    engine.hoverAssist = Boolean(storage.getSettings().hoverAssist);
+
     engine.callbacks.onPauseChange = (isPaused) => {
       if (isPaused) {
         screens.showPauseModal({
@@ -173,6 +203,14 @@ if (typeof document !== 'undefined') {
         audio.playClick();
         screens.hideAllScreens();
         levelSelector.render(storage.getProgress());
+      },
+      onHowToPlay: () => {
+        audio.playClick();
+        screens.showHowToPlayModal(() => audio.playClick());
+      },
+      onSettings: () => {
+        audio.playClick();
+        openSettings(false);
       },
       onLeaderboard: () => {
         audio.playClick();

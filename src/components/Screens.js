@@ -365,4 +365,118 @@ export class ScreenManager {
       .replaceAll('>', '&gt;')
       .replaceAll('"', '&quot;');
   }
+
+  showSettingsModal(currentSettings, { onChange, onResetProgress, onClose }) {
+    this.modalLayer.classList.remove('hidden');
+    const state = { ...currentSettings };
+
+    this.modalLayer.innerHTML = `
+      <div class="panel-metallic modal-dialog" role="dialog" aria-modal="true" aria-label="Settings">
+        <span class="section-eyebrow">WORKSHOP CALIBRATION</span>
+        <h2 class="section-title">Settings</h2>
+
+        <div class="settings-list">
+          <label class="setting-row">
+            <span>Mute All Audio</span>
+            <input type="checkbox" id="set-muted" ${state.muted ? 'checked' : ''} />
+          </label>
+
+          <label class="setting-row">
+            <span>SFX Volume (<strong id="set-sfx-pct">${Math.round(state.sfxVolume * 100)}%</strong>)</span>
+            <input type="range" id="set-sfx" min="0" max="100" value="${Math.round(state.sfxVolume * 100)}" />
+          </label>
+
+          <label class="setting-row">
+            <span>Music Volume (<strong id="set-music-pct">${Math.round(state.musicVolume * 100)}%</strong>)</span>
+            <input type="range" id="set-music" min="0" max="100" value="${Math.round(state.musicVolume * 100)}" />
+          </label>
+
+          <label class="setting-row">
+            <span>Hover-Trace Assist (No Hold Required)</span>
+            <input type="checkbox" id="set-hover" ${state.hoverAssist ? 'checked' : ''} />
+          </label>
+        </div>
+
+        <div class="modal-actions-row" id="settings-actions-slot"></div>
+      </div>
+    `;
+
+    const mutedEl = this.modalLayer.querySelector('#set-muted');
+    const sfxEl = this.modalLayer.querySelector('#set-sfx');
+    const musicEl = this.modalLayer.querySelector('#set-music');
+    const hoverEl = this.modalLayer.querySelector('#set-hover');
+
+    const emit = () => {
+      state.muted = mutedEl.checked;
+      state.sfxVolume = Number(sfxEl.value) / 100;
+      state.musicVolume = Number(musicEl.value) / 100;
+      state.hoverAssist = hoverEl.checked;
+      this.modalLayer.querySelector('#set-sfx-pct').textContent = `${sfxEl.value}%`;
+      this.modalLayer.querySelector('#set-music-pct').textContent = `${musicEl.value}%`;
+      onChange?.({ ...state });
+    };
+
+    [mutedEl, sfxEl, musicEl, hoverEl].forEach((el) => el.addEventListener('input', emit));
+
+    const slot = this.modalLayer.querySelector('#settings-actions-slot');
+    slot.append(
+      createNavyButton({
+        id: 'btn-settings-reset-data',
+        label: 'Reset Saved Data',
+        onClick: () => {
+          onResetProgress?.();
+          const btn = this.modalLayer.querySelector('#btn-settings-reset-data span:last-child');
+          if (btn) btn.textContent = 'Progress Cleared';
+        },
+      }),
+      createGoldButton({
+        id: 'btn-settings-close',
+        label: 'Done',
+        onClick: () => {
+          this.closeModal();
+          onClose?.();
+        },
+      }),
+    );
+  }
+
+  showHowToPlayModal(onClose) {
+    this.modalLayer.classList.remove('hidden');
+    this.modalLayer.innerHTML = `
+      <div class="panel-metallic modal-dialog modal-wide" role="dialog" aria-modal="true" aria-label="How to Play">
+        <span class="section-eyebrow">ARTIFICER FIELD MANUAL</span>
+        <h2 class="section-title">How to Play</h2>
+        <div class="howto-grid">
+          <div class="howto-item">
+            <strong>1. Guide the Pantograph</strong>
+            <p>Hold and drag your mouse across the stone tracing slab, or use <kbd>WASD</kbd> / <kbd>Arrow Keys</kbd> (hold <kbd>Shift</kbd> for turbo) to steer the glowing cyan nozzle.</p>
+          </div>
+          <div class="howto-item">
+            <strong>2. Complete Clean Passes</strong>
+            <p>Follow the dashed blueprint lines from node to node. Clean, accurate passes boost your <strong>Combo Multiplier</strong> and award <strong>+10s Bonus Time</strong>!</p>
+          </div>
+          <div class="howto-item">
+            <strong>3. Dodge Steam Eruptions</strong>
+            <p>Watch the <strong>Steam Pressure</strong> gauge. When an orange warning ring appears on the board, steer clear before the geyser erupts—getting hit breaks your combo.</p>
+          </div>
+          <div class="howto-item">
+            <strong>4. Seal the Blueprint</strong>
+            <p>Once coverage reaches the threshold, click <strong>Complete the Shape</strong> (or press <kbd>Enter</kbd>) before time runs out to earn up to 3 Stars. Press <kbd>R</kbd> anytime to reset your trace.</p>
+          </div>
+        </div>
+        <div class="modal-actions-row" id="howto-actions-slot"></div>
+      </div>
+    `;
+
+    this.modalLayer.querySelector('#howto-actions-slot').appendChild(
+      createGoldButton({
+        id: 'btn-howto-close',
+        label: 'Got It',
+        onClick: () => {
+          this.closeModal();
+          onClose?.();
+        },
+      }),
+    );
+  }
 }

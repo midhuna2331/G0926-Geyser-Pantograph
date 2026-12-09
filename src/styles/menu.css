@@ -606,6 +606,87 @@
   color: var(--cyan-core);
 }
 
+/* Settings & How To Play */
+.settings-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  text-align: left;
+}
+
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: rgba(8, 22, 48, 0.85);
+  border: 1px solid rgba(228, 169, 56, 0.3);
+  font-size: 0.94rem;
+}
+
+.setting-row strong {
+  color: var(--cyan-core);
+  font-family: var(--font-num);
+}
+
+.setting-row input[type='range'] {
+  width: 145px;
+  accent-color: var(--gold-bright);
+  cursor: pointer;
+}
+
+.setting-row input[type='checkbox'] {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--cyan-glow);
+  cursor: pointer;
+}
+
+.howto-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  text-align: left;
+}
+
+.howto-item {
+  padding: 14px;
+  border-radius: 12px;
+  background: rgba(8, 22, 48, 0.85);
+  border: 1px solid rgba(56, 246, 255, 0.3);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.howto-item strong {
+  color: var(--gold-bright);
+  font-size: 0.96rem;
+}
+
+.howto-item p {
+  color: #d6e4f7;
+  font-size: 0.86rem;
+  line-height: 1.45;
+}
+
+.howto-item kbd {
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: #d8e4f5;
+  color: #10203a;
+  font-family: var(--font-num);
+  font-weight: 700;
+}
+
+@media (max-width: 640px) {
+  .howto-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 @media (max-width: 780px) {
   .level-cards-grid {
     grid-template-columns: 1fr;
