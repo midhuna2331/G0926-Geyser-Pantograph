@@ -5,6 +5,7 @@ import { Tracing } from './Tracing.js';
 import { Timer } from './Timer.js';
 import { Score } from './Score.js';
 import { SteamPressure } from './SteamPressure.js';
+import { Particles } from './Particles.js';
 
 /**
  * Main game loop and gameplay coordinator for G0926 – Geyser Pantograph.
@@ -30,6 +31,7 @@ export class GameEngine {
     this.timer = new Timer(this.level.timeLimit);
     this.score = new Score();
     this.steam = new SteamPressure(this.level);
+    this.particles = new Particles();
 
     this.running = false;
     this.paused = false;
@@ -154,11 +156,16 @@ export class GameEngine {
     this.hud.updateTracingDisplay(this.tracing, this.level.minCompletionCoverage);
     this.blueprint.renderHologramPreview(this.hud.els.blueprintCanvas, this.tracing);
 
+    if (result.sampleAcc !== undefined && Math.random() < 0.35) {
+      this.particles.emitSparks(x, y, this.tracing.onTrack ? '#47f7ff' : '#ff7b47', 2);
+    }
+
     if (result.nodeCaptured) {
       const nodePoints = this.score.addPoints(this.level.id === 2 ? 45 : 35);
       this.hud.updateScoreDisplay(this.score);
       this.audio?.playNodeCapture?.(this.score.combo);
-      this.onNodeReward?.(x, y, nodePoints);
+      this.particles.emitNodeBurst(x, y, false);
+      this.particles.addPopup(x, y - 16, `+${nodePoints}`, '#7cfaff');
       this.updateGuidedObjective();
     }
 
@@ -175,9 +182,11 @@ export class GameEngine {
         this.hud.updateTimerDisplay(this.timer);
         this.hud.flashTimeBonus(10);
         this.audio?.playCleanPass?.();
-        this.onCleanPassReward?.(x, y, passRes);
+        this.particles.emitNodeBurst(x, y, true);
+        this.particles.addPopup(x, y - 34, `+10s  COMBO x${passRes.combo}!`, '#ffe066');
         this.hud.setToast(`Clean Pass! +10s & +${passRes.gained} pts (x${passRes.combo})`, 'gold');
       } else {
+        this.particles.addPopup(x, y - 24, 'Combo Reset', '#ff7b7b');
         this.hud.setToast('Pass imprecise — Combo reset to x1', 'danger');
       }
     }
@@ -252,6 +261,7 @@ export class GameEngine {
     this.timer.reset(this.level.timeLimit);
     this.score.reset();
     this.steam.reset(this.level);
+    this.particles.clear();
 
     this.resize();
     this.tracing = new Tracing(this.blueprint, this.level);
@@ -325,6 +335,7 @@ export class GameEngine {
     this.time += dt;
     this.handleKeyboardMovement(dt);
     this.pantograph.update(dt);
+    this.particles.update(dt);
 
     const expired = this.timer.update(dt);
     this.hud.updateTimerDisplay(this.timer);
@@ -354,6 +365,8 @@ export class GameEngine {
       const broke = this.score.breakCombo();
       this.hud.updateComboDisplay(this.score);
       this.audio?.playSteamHit?.();
+      this.particles.emitSteamPuff(this.pantograph.x, this.pantograph.y);
+      this.particles.addPopup(this.pantograph.x, this.pantograph.y - 24, 'STEAM HIT!', '#ff725e');
       this.hud.setToast(
         broke ? 'Hit by Steam Eruption! Combo broken!' : 'Steam Eruption Hazard! Pull back!',
         'danger',
@@ -382,5 +395,6 @@ export class GameEngine {
     this.blueprint.renderBoard(this.ctx, this.tracing, this.time);
     this.steam.render(this.ctx, this.time);
     this.pantograph.render(this.ctx, this.time);
+    this.particles.render(this.ctx);
   }
 }
