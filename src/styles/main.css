@@ -1,1 +1,257 @@
-/* Global design system styles */
+/* Global Design System – G0926 Geyser Pantograph */
+
+:root {
+  /* Core Palette */
+  --bg-deep: #071124;
+  --bg-navy: rgba(11, 23, 45, 0.9);
+  --bg-navy-solid: #0c182f;
+  --bg-panel-glass: linear-gradient(160deg, rgba(16, 33, 64, 0.94), rgba(8, 17, 36, 0.96));
+
+  /* Metals & Accents */
+  --gold-bright: #ffe26a;
+  --gold-mid: #f5b324;
+  --gold-deep: #b86c08;
+  --gold-border: #e4a938;
+  --copper-light: #e28d4b;
+  --copper-mid: #b96327;
+  --bronze-dark: #5e3416;
+
+  /* Cyan Energy & Blueprint */
+  --cyan-core: #7cfaff;
+  --cyan-glow: #19e6ff;
+  --cyan-deep: #0092c8;
+  --cyan-panel: rgba(8, 36, 72, 0.85);
+
+  /* Status Colors */
+  --amber-warn: #ff9d1c;
+  --red-danger: #ff4444;
+  --emerald-ok: #2be89c;
+
+  /* Text */
+  --text-light: #f4f8ff;
+  --text-muted: #9eb6d8;
+  --text-gold: #ffd970;
+  --text-dark-gold: #2f1900;
+
+  /* Typography */
+  --font-display: 'Cinzel', Georgia, serif;
+  --font-ui: 'Outfit', 'Segoe UI', system-ui, sans-serif;
+  --font-num: 'Rajdhani', 'Outfit', monospace;
+
+  /* Radii & Shadows */
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-pill: 999px;
+  --shadow-panel: 0 12px 32px rgba(2, 8, 22, 0.65), inset 0 1px 0 rgba(255, 232, 160, 0.2);
+  --shadow-cyan: 0 0 18px rgba(25, 230, 255, 0.45);
+  --shadow-gold: 0 0 24px rgba(245, 179, 36, 0.55);
+
+  /* Transitions */
+  --ease-snappy: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: var(--bg-deep);
+  color: var(--text-light);
+  font-family: var(--font-ui);
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+  border: none;
+  background: none;
+  color: inherit;
+}
+
+button:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--cyan-glow);
+  outline-offset: 2px;
+}
+
+/* Fantasy Metallic Panels */
+.panel-metallic {
+  background: var(--bg-panel-glass);
+  border: 2px solid var(--gold-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-panel);
+  position: relative;
+}
+
+.panel-metallic::before {
+  content: '';
+  position: absolute;
+  inset: 2px;
+  border-radius: calc(var(--radius-md) - 3px);
+  border: 1px solid rgba(255, 226, 106, 0.16);
+  pointer-events: none;
+}
+
+.panel-blueprint {
+  background: linear-gradient(165deg, rgba(6, 36, 78, 0.9), rgba(4, 21, 48, 0.94));
+  border: 2px solid rgba(56, 232, 255, 0.72);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-cyan), inset 0 0 22px rgba(25, 230, 255, 0.16);
+}
+
+/* Radiant Golden Action Buttons */
+.btn-gold {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 12px 26px;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(180deg, #fff099 0%, #f7b825 48%, #c96f08 100%);
+  border: 2px solid #fff0a8;
+  color: var(--text-dark-gold);
+  font-family: var(--font-ui);
+  font-weight: 800;
+  font-size: 1rem;
+  letter-spacing: 0.03em;
+  text-shadow: 0 1px 0 rgba(255, 248, 210, 0.65);
+  box-shadow: 0 6px 20px rgba(245, 179, 36, 0.45), inset 0 2px 3px rgba(255, 255, 255, 0.65);
+  transition: transform 0.16s var(--ease-snappy), box-shadow 0.2s ease, filter 0.2s ease;
+  position: relative;
+}
+
+.btn-gold:hover:not(:disabled) {
+  transform: translateY(-2px) scale(1.02);
+  box-shadow: 0 10px 28px rgba(255, 198, 56, 0.7), inset 0 2px 4px rgba(255, 255, 255, 0.8);
+  filter: brightness(1.06);
+}
+
+.btn-gold:active:not(:disabled) {
+  transform: translateY(1px) scale(0.98);
+  box-shadow: 0 3px 10px rgba(245, 179, 36, 0.4);
+}
+
+.btn-gold:disabled {
+  opacity: 0.55;
+  filter: saturate(0.5);
+  cursor: not-allowed;
+}
+
+.btn-gold.pulse-ready {
+  animation: goldAuraPulse 1.6s ease-in-out infinite;
+}
+
+/* Secondary Navy/Bronze Buttons */
+.btn-navy {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 11px 22px;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(180deg, #1b3662 0%, #0e1e3a 100%);
+  border: 2px solid var(--gold-border);
+  color: var(--text-light);
+  font-weight: 700;
+  font-size: 0.96rem;
+  box-shadow: 0 6px 18px rgba(4, 10, 24, 0.55), inset 0 1px 0 rgba(255, 232, 160, 0.28);
+  transition: transform 0.16s var(--ease-snappy), border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.btn-navy:hover:not(:disabled) {
+  transform: translateY(-2px);
+  border-color: var(--gold-bright);
+  box-shadow: 0 8px 22px rgba(25, 230, 255, 0.24), 0 0 14px rgba(245, 179, 36, 0.3);
+}
+
+.btn-navy:active:not(:disabled) {
+  transform: translateY(1px) scale(0.98);
+}
+
+.btn-icon-circle {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 35% 28%, #26487f, #0b1831 80%);
+  border: 2px solid var(--gold-border);
+  color: var(--text-light);
+  box-shadow: 0 5px 14px rgba(3, 8, 20, 0.65), inset 0 1px 2px rgba(255, 232, 160, 0.35);
+  transition: transform 0.16s var(--ease-snappy), border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.btn-icon-circle:hover {
+  transform: translateY(-2px) scale(1.06);
+  border-color: var(--gold-bright);
+  box-shadow: 0 0 18px rgba(245, 179, 36, 0.5);
+}
+
+.btn-icon-circle:active {
+  transform: scale(0.95);
+}
+
+.btn-icon {
+  display: inline-flex;
+  width: 20px;
+  height: 20px;
+  align-items: center;
+  justify-content: center;
+}
+
+.btn-icon svg,
+.btn-icon-circle svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* Shared Keyframes */
+@keyframes goldAuraPulse {
+  0%, 100% {
+    box-shadow: 0 0 16px rgba(255, 206, 64, 0.65), 0 0 34px rgba(255, 168, 28, 0.35), inset 0 2px 3px rgba(255, 255, 255, 0.7);
+  }
+  50% {
+    box-shadow: 0 0 28px rgba(255, 224, 102, 0.95), 0 0 48px rgba(255, 180, 32, 0.65), inset 0 2px 5px rgba(255, 255, 255, 0.9);
+  }
+}
+
+@keyframes cyanPulse {
+  0%, 100% {
+    filter: drop-shadow(0 0 6px rgba(25, 230, 255, 0.6));
+  }
+  50% {
+    filter: drop-shadow(0 0 14px rgba(124, 250, 255, 0.95));
+  }
+}
+
+@keyframes floatSlow {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-6px); }
+}
+
+@keyframes modalFadeIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95) translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.hidden {
+  display: none !important;
+}
