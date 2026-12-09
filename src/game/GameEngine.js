@@ -152,6 +152,29 @@ export class GameEngine {
     this.hud.updateTracingDisplay(this.tracing, this.level.minCompletionCoverage);
     this.blueprint.renderHologramPreview(this.hud.els.blueprintCanvas, this.tracing);
 
+    if (result.nodeCaptured) {
+      const nodePoints = this.score.addPoints(this.level.id === 2 ? 45 : 35);
+      this.hud.updateScoreDisplay(this.score);
+      this.audio?.playNodeCapture?.(this.score.combo);
+      this.onNodeReward?.(x, y, nodePoints);
+    }
+
+    if (result.passEvent) {
+      const passRes = this.score.recordPassResult({
+        clean: result.passEvent.clean,
+        basePoints: this.level.id === 2 ? 180 : 140,
+      });
+      this.hud.updateScoreDisplay(this.score);
+      this.hud.updateComboDisplay(this.score, passRes.clean);
+
+      if (passRes.clean) {
+        this.onCleanPassReward?.(x, y, passRes);
+        this.hud.setToast(`Clean Pass! +${passRes.gained} pts • Combo x${passRes.combo}`, 'gold');
+      } else {
+        this.hud.setToast('Pass imprecise — Combo reset to x1', 'danger');
+      }
+    }
+
     if (result.nodeCaptured && this.tracing.isShapeReady()) {
       this.hud.setToast('Blueprint ready! Click "Complete the Shape"!', 'gold');
     }
@@ -169,6 +192,13 @@ export class GameEngine {
       return;
     }
 
+    const bonuses = this.score.applyCompletionBonus({
+      accuracy: validation.accuracy,
+      timeRemaining: this.timer.remaining,
+      levelId: this.level.id,
+    });
+    this.hud.updateScoreDisplay(this.score);
+
     this.running = false;
     cancelAnimationFrame(this.rafId);
     const summary = {
@@ -178,7 +208,9 @@ export class GameEngine {
       accuracy: validation.accuracy,
       coverage: validation.coveragePercent,
       bestCombo: this.score.bestCombo,
+      cleanPasses: this.score.cleanPasses,
       timeRemaining: Math.ceil(this.timer.remaining),
+      bonuses,
     };
     this.callbacks.onLevelComplete(summary);
   }

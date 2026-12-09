@@ -52,6 +52,14 @@ export class Score {
     return gained;
   }
 
+  applyCompletionBonus({ accuracy, timeRemaining, levelId = 1 }) {
+    const accBonus = Math.round(accuracy * (levelId === 2 ? 3.5 : 2.5));
+    const timeBonus = Math.round(Math.max(0, timeRemaining) * 5);
+    const totalBonus = accBonus + timeBonus;
+    this.value += totalBonus;
+    return { accBonus, timeBonus, totalBonus };
+  }
+
   getFormatted() {
     return this.value.toLocaleString('en-US');
   }
