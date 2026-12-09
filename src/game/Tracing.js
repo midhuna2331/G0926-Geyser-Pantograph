@@ -140,4 +140,20 @@ export class Tracing {
   getCoveragePercent() {
     return Math.round(this.coverage * 100);
   }
+
+  isShapeReady() {
+    const threshold = this.levelConfig.minCompletionCoverage ?? 0.85;
+    return this.coverage >= threshold;
+  }
+
+  validateCompletion() {
+    const threshold = this.levelConfig.minCompletionCoverage ?? 0.85;
+    const ready = this.coverage >= threshold;
+    return {
+      valid: ready,
+      coveragePercent: this.getCoveragePercent(),
+      requiredPercent: Math.round(threshold * 100),
+      accuracy: this.accuracy,
+    };
+  }
 }

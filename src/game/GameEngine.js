@@ -148,9 +148,39 @@ export class GameEngine {
 
   onStylusMoved(x, y, isTracing) {
     if (!isTracing || !this.tracing) return;
-    this.tracing.evaluateSample(x, y);
+    const result = this.tracing.evaluateSample(x, y);
     this.hud.updateTracingDisplay(this.tracing, this.level.minCompletionCoverage);
     this.blueprint.renderHologramPreview(this.hud.els.blueprintCanvas, this.tracing);
+
+    if (result.nodeCaptured && this.tracing.isShapeReady()) {
+      this.hud.setToast('Blueprint ready! Click "Complete the Shape"!', 'gold');
+    }
+  }
+
+  attemptCompleteShape() {
+    if (!this.running || this.paused) return;
+    const validation = this.tracing.validateCompletion();
+    if (!validation.valid) {
+      this.hud.setToast(
+        `Trace ${validation.requiredPercent}% first (currently ${validation.coveragePercent}%)`,
+        'danger',
+      );
+      this.audio?.playError?.();
+      return;
+    }
+
+    this.running = false;
+    cancelAnimationFrame(this.rafId);
+    const summary = {
+      levelId: this.level.id,
+      levelName: this.level.name,
+      score: this.score.value,
+      accuracy: validation.accuracy,
+      coverage: validation.coveragePercent,
+      bestCombo: this.score.bestCombo,
+      timeRemaining: Math.ceil(this.timer.remaining),
+    };
+    this.callbacks.onLevelComplete(summary);
   }
 
   resize() {
