@@ -7,6 +7,7 @@ import { HUD } from './components/HUD.js';
 import { Environment } from './game/Environment.js';
 import { GameEngine } from './game/GameEngine.js';
 import { AudioController } from './utils/Audio.js';
+import { Storage } from './utils/Storage.js';
 import { renderBrandBadge } from './utils/Icons.js';
 
 /**
@@ -39,7 +40,9 @@ if (typeof document !== 'undefined') {
   if (root) {
     const shell = createAppShell(root);
     const environment = new Environment();
+    const storage = new Storage();
     const audio = new AudioController();
+    audio.applySettings(storage.getSettings());
     let levelSelector = null;
     let engine = null;
 
@@ -72,7 +75,9 @@ if (typeof document !== 'undefined') {
       hud,
       environment,
       audio,
+      storage,
       onLevelComplete: (summary) => {
+        storage.recordLevelResult(summary);
         hud.hide();
         screens.showLevelCompleteModal(summary, {
           hasNextLevel: summary.levelId === 1,
@@ -89,8 +94,15 @@ if (typeof document !== 'undefined') {
             engine.stop();
             screens.showMainMenu(renderBrandBadge('hero'));
           },
-          onSaveScore: () => {
+          onSaveScore: (playerName, sum) => {
             audio.playClick();
+            storage.addLeaderboardEntry({
+              name: playerName,
+              levelId: sum.levelId,
+              score: sum.score,
+              stars: sum.stars,
+              accuracy: sum.accuracy,
+            });
           },
         });
       },
@@ -160,12 +172,15 @@ if (typeof document !== 'undefined') {
       onPlay: () => {
         audio.playClick();
         screens.hideAllScreens();
-        levelSelector.render();
+        levelSelector.render(storage.getProgress());
       },
       onLeaderboard: () => {
         audio.playClick();
-        screens.showLeaderboardModal([], {
-          onClear: () => audio.playClick(),
+        screens.showLeaderboardModal(storage.getLeaderboard(), {
+          onClear: () => {
+            audio.playClick();
+            storage.clearLeaderboard();
+          },
           onClose: () => audio.playClick(),
         });
       },
