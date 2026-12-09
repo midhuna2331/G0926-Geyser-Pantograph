@@ -20,3 +20,54 @@ export const Icons = {
   lock: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 1 1 8 0v4"/></svg>`,
   close: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>`,
 };
+
+/**
+ * Renders the G0926 Geyser Pantograph crest and typographic title lockup.
+ */
+export function renderBrandBadge(variant = 'hero') {
+  const isCompact = variant === 'hud';
+  return `
+    <div class="brand-lockup ${isCompact ? 'brand-hud' : 'brand-hero'}">
+      <div class="brand-emblem" aria-hidden="true">
+        <svg viewBox="0 0 88 88" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="goldGearGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#fff099"/>
+              <stop offset="50%" stop-color="#f4b324"/>
+              <stop offset="100%" stop-color="#9c5607"/>
+            </linearGradient>
+            <linearGradient id="skyDiscGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#1e66c5"/>
+              <stop offset="100%" stop-color="#0a2048"/>
+            </linearGradient>
+            <linearGradient id="geyserPlumeGrad" x1="0" y1="1" x2="0" y2="0">
+              <stop offset="0%" stop-color="#00c4ff"/>
+              <stop offset="60%" stop-color="#7cfaff"/>
+              <stop offset="100%" stop-color="#ffffff"/>
+            </linearGradient>
+          </defs>
+          <!-- Outer Cogwheel -->
+          <path fill="url(#goldGearGrad)" stroke="#5c2d00" stroke-width="2"
+            d="M44 4l5 7.5 8.5-2 2.2 8.4 8.6 1-.9 8.6 7.8 3.9-3.9 7.8 5.9 6.4-6.4 5.9 3.9 7.8-7.8 3.9.9 8.6-8.6 1-2.2 8.4-8.5-2L44 84l-5-7.5-8.5 2-2.2-8.4-8.6-1 .9-8.6-7.8-3.9 3.9-7.8-5.9-6.4 6.4-5.9-3.9-7.8 7.8-3.9-.9-8.6 8.6-1 2.2-8.4 8.5 2z"/>
+          <!-- Inner Sky Medallion -->
+          <circle cx="44" cy="44" r="27" fill="url(#skyDiscGrad)" stroke="#ffe27a" stroke-width="2.5"/>
+          <!-- Cyan Geyser Burst -->
+          <path d="M44 47 C41 34, 34 25, 36 19 C40 25, 42 29, 44 17 C46 29, 48 25, 52 19 C54 25, 47 34, 44 47Z" fill="url(#geyserPlumeGrad)" opacity="0.95"/>
+          <circle cx="44" cy="24" r="2.2" fill="#ffffff"/>
+          <circle cx="38" cy="28" r="1.5" fill="#7cfaff"/>
+          <circle cx="50" cy="28" r="1.5" fill="#7cfaff"/>
+          <!-- Golden Mountain Ridge -->
+          <path d="M21 56 L35 37 L43 48 L51 35 L67 56 Z" fill="url(#goldGearGrad)" stroke="#5c2d00" stroke-width="1.5"/>
+          <path d="M35 37 L40 46 L31 49 Z" fill="#fff3b0" opacity="0.75"/>
+          <!-- Pantograph Accent Arc -->
+          <path d="M24 58 Q44 67 64 58" fill="none" stroke="#38f6ff" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <span class="brand-code">G0926</span>
+        <span class="brand-title">GEYSER<br/>PANTOGRAPH</span>
+        <span class="brand-sub">Trace &bull; Connect &bull; Complete</span>
+      </div>
+    </div>
+  `;
+}
