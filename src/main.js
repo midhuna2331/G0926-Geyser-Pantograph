@@ -72,6 +72,42 @@ if (typeof document !== 'undefined') {
       hud,
       environment,
       audio,
+      onLevelComplete: (summary) => {
+        hud.hide();
+        screens.showLevelCompleteModal(summary, {
+          hasNextLevel: summary.levelId === 1,
+          onNextLevel: () => {
+            audio.playClick();
+            engine.startLevel(2);
+          },
+          onReplay: () => {
+            audio.playClick();
+            engine.startLevel(summary.levelId);
+          },
+          onMainMenu: () => {
+            audio.playClick();
+            engine.stop();
+            screens.showMainMenu(renderBrandBadge('hero'));
+          },
+          onSaveScore: () => {
+            audio.playClick();
+          },
+        });
+      },
+      onGameOver: (summary) => {
+        hud.hide();
+        screens.showGameOverModal(summary, {
+          onRetry: () => {
+            audio.playClick();
+            engine.startLevel(summary.levelId);
+          },
+          onMainMenu: () => {
+            audio.playClick();
+            engine.stop();
+            screens.showMainMenu(renderBrandBadge('hero'));
+          },
+        });
+      },
     });
 
     engine.callbacks.onPauseChange = (isPaused) => {

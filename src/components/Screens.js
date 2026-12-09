@@ -122,4 +122,156 @@ export class ScreenManager {
       }),
     );
   }
+
+  showLevelCompleteModal(summary, { hasNextLevel, onNextLevel, onReplay, onMainMenu, onSaveScore }) {
+    this.modalLayer.classList.remove('hidden');
+    const starsHtml = [1, 2, 3]
+      .map(
+        (idx) => `
+          <span class="victory-star ${idx <= summary.stars ? 'earned' : ''}" style="animation-delay: ${(idx - 1) * 0.16}s">
+            ${Icons.star}
+          </span>
+        `,
+      )
+      .join('');
+
+    this.modalLayer.innerHTML = `
+      <div class="panel-metallic modal-dialog modal-victory" role="dialog" aria-modal="true" aria-label="Level Complete">
+        <div class="victory-burst" aria-hidden="true"></div>
+        <span class="section-eyebrow">BLUEPRINT CALIBRATED</span>
+        <h2 class="section-title victory-title">Level ${summary.levelId} Complete!</h2>
+        <p class="modal-subtitle">${summary.levelName}</p>
+
+        <div class="victory-stars-row" aria-label="${summary.stars} of 3 stars">
+          ${starsHtml}
+        </div>
+
+        <div class="result-stats-grid">
+          <div class="result-stat">
+            <span class="result-label">Final Score</span>
+            <strong class="result-val gold">${summary.score.toLocaleString('en-US')}</strong>
+          </div>
+          <div class="result-stat">
+            <span class="result-label">Accuracy</span>
+            <strong class="result-val cyan">${summary.accuracy}%</strong>
+          </div>
+          <div class="result-stat">
+            <span class="result-label">Best Combo</span>
+            <strong class="result-val">x${summary.bestCombo}</strong>
+          </div>
+          <div class="result-stat">
+            <span class="result-label">Time Left</span>
+            <strong class="result-val cyan">${summary.timeRemaining}s</strong>
+          </div>
+        </div>
+
+        <div class="save-score-row" id="victory-save-row">
+          <input type="text" id="input-player-name" class="fantasy-input" maxlength="16" placeholder="Engineer Callsign" value="Artificer" aria-label="Engineer Callsign" />
+          <button type="button" id="btn-save-leaderboard" class="btn-navy">Save Score</button>
+        </div>
+
+        <div class="modal-actions-row" id="victory-actions-slot"></div>
+      </div>
+    `;
+
+    const saveBtn = this.modalLayer.querySelector('#btn-save-leaderboard');
+    const nameInput = this.modalLayer.querySelector('#input-player-name');
+    saveBtn.addEventListener('click', () => {
+      const name = (nameInput.value || 'Artificer').trim();
+      onSaveScore?.(name, summary);
+      saveBtn.textContent = 'Saved!';
+      saveBtn.disabled = true;
+    });
+
+    const slot = this.modalLayer.querySelector('#victory-actions-slot');
+    if (hasNextLevel) {
+      slot.appendChild(
+        createGoldButton({
+          id: 'btn-victory-next',
+          label: 'Next Level',
+          icon: Icons.play,
+          onClick: () => {
+            this.closeModal();
+            onNextLevel?.();
+          },
+        }),
+      );
+    } else {
+      slot.appendChild(
+        createGoldButton({
+          id: 'btn-victory-replay',
+          label: 'Play Again',
+          icon: Icons.refresh,
+          onClick: () => {
+            this.closeModal();
+            onReplay?.();
+          },
+        }),
+      );
+    }
+
+    slot.appendChild(
+      createNavyButton({
+        id: 'btn-victory-menu',
+        label: 'Main Menu',
+        onClick: () => {
+          this.closeModal();
+          onMainMenu?.();
+        },
+      }),
+    );
+  }
+
+  showGameOverModal(summary, { onRetry, onMainMenu }) {
+    this.modalLayer.classList.remove('hidden');
+    this.modalLayer.innerHTML = `
+      <div class="panel-metallic modal-dialog modal-defeat" role="dialog" aria-modal="true" aria-label="Game Over">
+        <span class="section-eyebrow defeat-eyebrow">PRESSURE OVERLOAD</span>
+        <h2 class="section-title defeat-title">Game Over</h2>
+        <p class="modal-subtitle">${summary.reason || 'The countdown expired before the blueprint was sealed.'}</p>
+
+        <div class="result-stats-grid">
+          <div class="result-stat">
+            <span class="result-label">Final Score</span>
+            <strong class="result-val gold">${summary.score.toLocaleString('en-US')}</strong>
+          </div>
+          <div class="result-stat">
+            <span class="result-label">Progress</span>
+            <strong class="result-val cyan">${summary.coverage}%</strong>
+          </div>
+          <div class="result-stat">
+            <span class="result-label">Accuracy</span>
+            <strong class="result-val">${summary.accuracy}%</strong>
+          </div>
+          <div class="result-stat">
+            <span class="result-label">Best Combo</span>
+            <strong class="result-val">x${summary.bestCombo}</strong>
+          </div>
+        </div>
+
+        <div class="modal-actions-row" id="defeat-actions-slot"></div>
+      </div>
+    `;
+
+    const slot = this.modalLayer.querySelector('#defeat-actions-slot');
+    slot.append(
+      createGoldButton({
+        id: 'btn-defeat-retry',
+        label: 'Retry Level',
+        icon: Icons.refresh,
+        onClick: () => {
+          this.closeModal();
+          onRetry?.();
+        },
+      }),
+      createNavyButton({
+        id: 'btn-defeat-menu',
+        label: 'Main Menu',
+        onClick: () => {
+          this.closeModal();
+          onMainMenu?.();
+        },
+      }),
+    );
+  }
 }
