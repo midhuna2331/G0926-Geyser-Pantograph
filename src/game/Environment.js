@@ -219,10 +219,133 @@ export class Environment {
   }
 
   drawMechanicalScenery(ctx, w, h) {
-    // Hook populated in Commit 10
-    void ctx;
-    void w;
-    void h;
+    this.drawAirship(ctx, w, h);
+    this.drawBackgroundGearsAndPipes(ctx, w, h);
+    this.drawAmbientSteamVents(ctx, w, h);
+  }
+
+  drawAirship(ctx, w, h) {
+    const progress = (this.time * 0.012) % 1.3;
+    const ax = w * (0.88 - progress * 0.32);
+    const ay = h * 0.25 + Math.sin(this.time * 1.4) * 5;
+    const scale = Math.max(0.65, Math.min(1.15, w / 1280));
+
+    ctx.save();
+    ctx.translate(ax, ay);
+    ctx.scale(scale, scale);
+
+    // Balloon envelope
+    const envGrad = ctx.createLinearGradient(0, -22, 0, 18);
+    envGrad.addColorStop(0, '#c89b6b');
+    envGrad.addColorStop(0.55, '#7c5636');
+    envGrad.addColorStop(1, '#412b1b');
+    ctx.fillStyle = envGrad;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 44, 18, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#ffd27a';
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+
+    // Rib bands
+    ctx.strokeStyle = 'rgba(40, 22, 10, 0.55)';
+    for (const rx of [-20, 0, 20]) {
+      ctx.beginPath();
+      ctx.ellipse(rx, 0, 6, 17, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    // Tail fin
+    ctx.fillStyle = '#9a683a';
+    ctx.beginPath();
+    ctx.moveTo(38, -2);
+    ctx.lineTo(54, -12);
+    ctx.lineTo(52, 8);
+    ctx.closePath();
+    ctx.fill();
+
+    // Gondola & suspension lines
+    ctx.strokeStyle = '#2d1c10';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(-14, 16);
+    ctx.lineTo(-10, 27);
+    ctx.moveTo(14, 16);
+    ctx.lineTo(10, 27);
+    ctx.stroke();
+
+    ctx.fillStyle = '#5c361a';
+    ctx.fillRect(-14, 26, 28, 8);
+    ctx.fillStyle = '#7cfaff';
+    ctx.fillRect(-8, 28, 4, 3);
+    ctx.fillRect(0, 28, 4, 3);
+    ctx.restore();
+  }
+
+  drawBackgroundGearsAndPipes(ctx, w, h) {
+    const drawCog = (cx, cy, r, teeth, angle, color) => {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(angle);
+      ctx.fillStyle = color;
+      ctx.strokeStyle = '#2e1a0c';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      for (let i = 0; i < teeth * 2; i += 1) {
+        const rad = i % 2 === 0 ? r : r * 0.8;
+        const a = (i / (teeth * 2)) * Math.PI * 2;
+        if (i === 0) ctx.moveTo(Math.cos(a) * rad, Math.sin(a) * rad);
+        else ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 0.34, 0, Math.PI * 2);
+      ctx.fillStyle = '#1b283d';
+      ctx.fill();
+      ctx.restore();
+    };
+
+    drawCog(w * 0.14, h * 0.72, 34, 8, this.time * 0.25, '#8a5226');
+    drawCog(w * 0.19, h * 0.77, 22, 6, -this.time * 0.38, '#b56e35');
+    drawCog(w * 0.86, h * 0.77, 28, 8, -this.time * 0.22, '#7b4922');
+
+    // Copper steam pipes along left embankment
+    ctx.save();
+    const pipeGrad = ctx.createLinearGradient(0, h * 0.74, 0, h * 0.79);
+    pipeGrad.addColorStop(0, '#e39652');
+    pipeGrad.addColorStop(0.5, '#a85a24');
+    pipeGrad.addColorStop(1, '#4c260e');
+    ctx.fillStyle = pipeGrad;
+    ctx.fillRect(0, h * 0.74, w * 0.18, 12);
+    ctx.fillStyle = '#d48642';
+    ctx.fillRect(w * 0.08, h * 0.735, 8, 15);
+    ctx.fillRect(w * 0.14, h * 0.735, 8, 15);
+    ctx.restore();
+  }
+
+  drawAmbientSteamVents(ctx, w, h) {
+    ctx.save();
+    const vents = [
+      { x: w * 0.09, y: h * 0.72 },
+      { x: w * 0.91, y: h * 0.75 },
+    ];
+    for (let v = 0; v < vents.length; v += 1) {
+      const vent = vents[v];
+      for (let i = 0; i < 6; i += 1) {
+        const t = (this.time * 0.26 + i / 6 + v * 0.33) % 1;
+        const px = vent.x + Math.sin(t * 5 + i) * 14;
+        const py = vent.y - t * 90;
+        const r = 12 + t * 26;
+        const alpha = Math.sin(t * Math.PI) * 0.28;
+        ctx.fillStyle = `rgba(220, 244, 255, ${alpha.toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(px, py, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    ctx.restore();
   }
 
   drawForegroundFoliage(ctx, w, h) {
