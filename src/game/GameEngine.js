@@ -307,8 +307,32 @@ export class GameEngine {
       return;
     }
 
-    this.steam.update(dt, this.pantograph.active, this.blueprint.boardRect);
+    const steamTick = this.steam.update(
+      dt,
+      this.pantograph.active,
+      this.blueprint.boardRect,
+      this.blueprint.worldNodes,
+    );
     this.hud.updateSteamDisplay(this.steam);
+
+    if (steamTick.event === 'warning_started') {
+      this.hud.setToast('Steam Surge Incoming! Watch the warning ring!', 'danger');
+      this.audio?.playSteamWarning?.();
+    } else if (steamTick.event === 'erupted') {
+      this.audio?.playSteamEruption?.();
+    }
+
+    if (this.steam.checkStylusCollision(this.pantograph.x, this.pantograph.y)) {
+      this.pantograph.triggerScorch();
+      this.tracing.markScorched();
+      const broke = this.score.breakCombo();
+      this.hud.updateComboDisplay(this.score);
+      this.audio?.playSteamHit?.();
+      this.hud.setToast(
+        broke ? 'Hit by Steam Eruption! Combo broken!' : 'Steam Eruption Hazard! Pull back!',
+        'danger',
+      );
+    }
   }
 
   triggerGameOver(reason = 'Time Expired!') {
@@ -330,6 +354,7 @@ export class GameEngine {
   render() {
     this.ctx.clearRect(0, 0, this.width, this.height);
     this.blueprint.renderBoard(this.ctx, this.tracing, this.time);
+    this.steam.render(this.ctx, this.time);
     this.pantograph.render(this.ctx, this.time);
   }
 }
