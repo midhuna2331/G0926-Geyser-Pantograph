@@ -7,7 +7,8 @@ export class Environment {
   constructor() {
     this.time = 0;
     this.levelTheme = 1;
-    this.mechanicalHooks = [];
+    this.staticCache = null;
+    this.cacheKey = '';
     this.clouds = [
       { x: 0.14, y: 0.14, scale: 1.0, speed: 0.004 },
       { x: 0.52, y: 0.1, scale: 1.25, speed: 0.003 },
@@ -21,7 +22,11 @@ export class Environment {
   }
 
   setTheme(levelId) {
-    this.levelTheme = levelId === 2 ? 2 : 1;
+    const next = levelId === 2 ? 2 : 1;
+    if (next !== this.levelTheme) {
+      this.levelTheme = next;
+      this.cacheKey = '';
+    }
   }
 
   update(dt) {
@@ -32,12 +37,34 @@ export class Environment {
     }
   }
 
+  ensureStaticCache(width, height) {
+    const key = `${width}x${height}x${this.levelTheme}`;
+    if (this.staticCache && this.cacheKey === key) return this.staticCache;
+    if (typeof document === 'undefined') return null;
+
+    const offscreen = this.staticCache || document.createElement('canvas');
+    offscreen.width = Math.max(1, Math.floor(width));
+    offscreen.height = Math.max(1, Math.floor(height));
+    const octx = offscreen.getContext('2d');
+    this.drawSkyAndSun(octx, width, height);
+    this.drawMountainLayers(octx, width, height);
+    this.drawBridgeAndCanyon(octx, width, height);
+    this.staticCache = offscreen;
+    this.cacheKey = key;
+    return offscreen;
+  }
+
   render(ctx, width, height) {
-    this.drawSkyAndSun(ctx, width, height);
+    const cached = this.ensureStaticCache(width, height);
+    if (cached) {
+      ctx.drawImage(cached, 0, 0, width, height);
+    } else {
+      this.drawSkyAndSun(ctx, width, height);
+      this.drawMountainLayers(ctx, width, height);
+      this.drawBridgeAndCanyon(ctx, width, height);
+    }
     this.drawClouds(ctx, width, height);
-    this.drawMountainLayers(ctx, width, height);
     this.drawEruptingGeyser(ctx, width, height);
-    this.drawBridgeAndCanyon(ctx, width, height);
     this.drawMechanicalScenery(ctx, width, height);
     this.drawForegroundFoliage(ctx, width, height);
   }
