@@ -1,11 +1,18 @@
+import { LEVELS } from '../game/Levels.js';
+
 /**
  * Persistence manager backed by localStorage with safe JSON fallback.
  */
+function buildDefaultProgress() {
+  const progress = {};
+  for (const lvl of LEVELS) {
+    progress[lvl.id] = { bestScore: 0, stars: 0, bestAccuracy: 0, completed: false };
+  }
+  return progress;
+}
+
 const DEFAULT_DATA = {
-  progress: {
-    1: { bestScore: 0, stars: 0, bestAccuracy: 0, completed: false },
-    2: { bestScore: 0, stars: 0, bestAccuracy: 0, completed: false },
-  },
+  progress: buildDefaultProgress(),
   leaderboard: [],
   settings: {
     sfxVolume: 0.7,

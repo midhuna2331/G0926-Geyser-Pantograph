@@ -53,8 +53,8 @@ export class Score {
   }
 
   applyCompletionBonus({ accuracy, timeRemaining, levelId = 1 }) {
-    const accBonus = Math.round(accuracy * (levelId === 2 ? 3.5 : 2.5));
-    const timeBonus = Math.round(Math.max(0, timeRemaining) * 5);
+    const accBonus = Math.round(accuracy * (2.2 + levelId * 0.35));
+    const timeBonus = Math.round(Math.max(0, timeRemaining) * (4 + levelId * 0.5));
     const totalBonus = accBonus + timeBonus;
     this.value += totalBonus;
     return { accBonus, timeBonus, totalBonus };

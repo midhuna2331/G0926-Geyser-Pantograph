@@ -22,7 +22,11 @@ export class Environment {
   }
 
   setTheme(levelId) {
-    const next = levelId === 2 ? 2 : 1;
+    const id = Number(levelId) || 1;
+    let next = 1;
+    if (id >= 9) next = 4;
+    else if (id >= 7) next = 3;
+    else if (id >= 4) next = 2;
     if (next !== this.levelTheme) {
       this.levelTheme = next;
       this.cacheKey = '';
@@ -70,13 +74,22 @@ export class Environment {
   }
 
   drawSkyAndSun(ctx, w, h) {
-    const isZone2 = this.levelTheme === 2;
     const sky = ctx.createLinearGradient(0, 0, 0, h * 0.78);
-    if (isZone2) {
+    if (this.levelTheme === 4) {
+      sky.addColorStop(0, '#141a4a');
+      sky.addColorStop(0.45, '#4b2d73');
+      sky.addColorStop(0.82, '#b85b74');
+      sky.addColorStop(1, '#ffb076');
+    } else if (this.levelTheme === 3) {
       sky.addColorStop(0, '#133d8c');
       sky.addColorStop(0.45, '#3b79cc');
       sky.addColorStop(0.82, '#8cb8f5');
       sky.addColorStop(1, '#ffd4a3');
+    } else if (this.levelTheme === 2) {
+      sky.addColorStop(0, '#174d9e');
+      sky.addColorStop(0.45, '#3e8ae0');
+      sky.addColorStop(0.82, '#99d1ff');
+      sky.addColorStop(1, '#ffe6b8');
     } else {
       sky.addColorStop(0, '#1655be');
       sky.addColorStop(0.42, '#3d98f2');

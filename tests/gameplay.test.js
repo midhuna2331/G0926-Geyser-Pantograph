@@ -10,15 +10,28 @@ import { SteamPressure } from '../src/game/SteamPressure.js';
 import { Pantograph } from '../src/game/Pantograph.js';
 import { Storage } from '../src/utils/Storage.js';
 
-test('Levels define two distinct playable levels with valid blueprints', () => {
-  assert.equal(LEVELS.length, 2);
-  const lvl1 = getLevelById(1);
-  const lvl2 = getLevelById(2);
-  assert.equal(lvl1.id, 1);
-  assert.equal(lvl2.id, 2);
-  assert.ok(lvl1.nodes.length >= 16);
-  assert.ok(lvl2.nodes.length > lvl1.nodes.length);
-  assert.ok(lvl2.pressureRate > lvl1.pressureRate);
+test('Levels define 10 distinct playable levels with valid blueprints and escalating pressure', () => {
+  assert.equal(LEVELS.length, 10);
+  for (let i = 1; i <= 10; i += 1) {
+    const lvl = getLevelById(i);
+    assert.equal(lvl.id, i);
+    assert.ok(lvl.nodes.length >= 12);
+    assert.ok(lvl.code.includes(`/ 10`));
+    if (i > 1) {
+      const prev = getLevelById(i - 1);
+      assert.ok(lvl.pressureRate > prev.pressureRate);
+    }
+    // Verify each level's blueprint can be traced to 100% completion
+    const bp = new Blueprint(lvl);
+    bp.updateLayout(1280, 720);
+    const tracing = new Tracing(bp, lvl);
+    for (const seg of bp.segments) {
+      tracing.evaluateSample((seg.a.x + seg.b.x) / 2, (seg.a.y + seg.b.y) / 2);
+      tracing.evaluateSample(seg.b.x, seg.b.y);
+    }
+    assert.equal(tracing.validateCompletion().valid, true);
+    assert.equal(tracing.getCoveragePercent(), 100);
+  }
 });
 
 test('Timer counts down, formats MM:SS, adds +10s bonus, and expires at 0', () => {
@@ -92,19 +105,19 @@ test('Blueprint and Tracing compute accuracy, capture nodes, and validate comple
 });
 
 test('SteamPressure builds pressure, cycles warning -> eruption, and detects collisions', () => {
-  const lvl2 = getLevelById(2);
-  const bp = new Blueprint(lvl2);
+  const lvl8 = getLevelById(8);
+  const bp = new Blueprint(lvl8);
   bp.updateLayout(1280, 720);
-  const steam = new SteamPressure(lvl2);
+  const steam = new SteamPressure(lvl8);
 
   steam.pressure = 80;
   const tick1 = steam.update(0.1, true, bp.boardRect, bp.worldNodes);
   assert.equal(tick1.event, 'warning_started');
-  assert.equal(steam.eruptions.length, lvl2.maxConcurrentVents);
+  assert.equal(steam.eruptions.length, lvl8.maxConcurrentVents);
   assert.equal(steam.eruptions[0].phase, 'warning');
 
   // Advance past warning duration
-  const tick2 = steam.update(lvl2.warningDuration + 0.1, true, bp.boardRect, bp.worldNodes);
+  const tick2 = steam.update(lvl8.warningDuration + 0.1, true, bp.boardRect, bp.worldNodes);
   assert.equal(tick2.event, 'erupted');
   assert.equal(steam.eruptions[0].phase, 'erupting');
 

@@ -17,15 +17,21 @@ function renderBlueprintThumb(level) {
         </pattern>
       </defs>
       <rect x="2" y="2" width="96" height="96" rx="10" fill="url(#bpGrid${level.id})"/>
-      <polygon points="${pts}" fill="rgba(25,230,255,0.08)" stroke="#38f6ff" stroke-width="2.2" stroke-linejoin="round"/>
+      <polygon points="${pts}" fill="rgba(25,230,255,0.08)" stroke="#38f6ff" stroke-width="2.1" stroke-linejoin="round"/>
       <circle cx="50" cy="50" r="10" fill="none" stroke="#ffd25a" stroke-width="1.8" stroke-dasharray="3 2"/>
       <circle cx="50" cy="50" r="3.5" fill="#ffd25a"/>
     </svg>
   `;
 }
 
+function getBadgeClass(levelId) {
+  if (levelId >= 8) return 'badge-danger';
+  if (levelId >= 5) return 'badge-warn';
+  return 'badge-calm';
+}
+
 /**
- * Level selection screen builder.
+ * Level selection screen builder supporting all 10 sectors.
  */
 export class LevelSelector {
   constructor({ levelLayer, onSelectLevel, onBack }) {
@@ -36,50 +42,64 @@ export class LevelSelector {
 
   render(progress = {}) {
     this.levelLayer.classList.remove('hidden');
+    const totalStars = LEVELS.reduce((acc, lvl) => acc + (progress[lvl.id]?.stars || 0), 0);
+    const maxStars = LEVELS.length * 3;
+    const clearedCount = LEVELS.filter((lvl) => progress[lvl.id]?.completed).length;
+
     this.levelLayer.innerHTML = `
       <section class="panel-metallic level-select-panel" aria-label="Level Selection">
         <header class="level-select-header">
           <div>
-            <span class="section-eyebrow">GEOTHERMAL EXPEDITION</span>
+            <span class="section-eyebrow">GEOTHERMAL EXPEDITION &bull; ${LEVELS.length} SECTORS</span>
             <h2 class="section-title">Select Blueprint Sector</h2>
           </div>
-          <div id="level-back-slot"></div>
+          <div class="level-header-right">
+            <div class="level-summary-pill">
+              <span class="star-pip earned">${Icons.star}</span>
+              <strong>${totalStars} / ${maxStars}</strong>
+              <span class="summary-sep">&bull;</span>
+              <span>${clearedCount}/${LEVELS.length} Cleared</span>
+            </div>
+            <div id="level-back-slot"></div>
+          </div>
         </header>
 
-        <div class="level-cards-grid">
-          ${LEVELS.map((level) => {
-            const saved = progress[level.id] || { bestScore: 0, stars: 0, bestAccuracy: 0 };
-            const starsHtml = [1, 2, 3]
-              .map(
-                (i) =>
-                  `<span class="star-pip ${i <= saved.stars ? 'earned' : ''}">${Icons.star}</span>`,
-              )
-              .join('');
+        <div class="level-cards-scroll">
+          <div class="level-cards-grid">
+            ${LEVELS.map((level) => {
+              const saved = progress[level.id] || { bestScore: 0, stars: 0, bestAccuracy: 0 };
+              const starsHtml = [1, 2, 3]
+                .map(
+                  (i) =>
+                    `<span class="star-pip ${i <= saved.stars ? 'earned' : ''}">${Icons.star}</span>`,
+                )
+                .join('');
 
-            return `
-              <article class="level-card panel-blueprint" data-level-id="${level.id}">
-                <div class="level-card-top">
-                  <div class="level-thumb-wrap">${renderBlueprintThumb(level)}</div>
-                  <div class="level-card-meta">
-                    <span class="level-badge ${level.id === 2 ? 'badge-danger' : 'badge-calm'}">
-                      ${level.code} &bull; ${level.difficulty}
-                    </span>
-                    <h3>${level.name}</h3>
-                    <p class="level-sub">${level.subtitle}</p>
-                    <div class="level-stars-row" aria-label="${saved.stars} of 3 stars">
-                      ${starsHtml}
-                      <span class="level-best-score">Best: ${saved.bestScore}</span>
+              return `
+                <article class="level-card panel-blueprint" data-level-id="${level.id}">
+                  <div class="level-card-top">
+                    <div class="level-thumb-wrap">${renderBlueprintThumb(level)}</div>
+                    <div class="level-card-meta">
+                      <span class="level-badge ${getBadgeClass(level.id)}">
+                        ${level.code} &bull; ${level.difficulty}
+                      </span>
+                      <h3>${level.name}</h3>
+                      <p class="level-sub">${level.subtitle}</p>
+                      <div class="level-stars-row" aria-label="${saved.stars} of 3 stars">
+                        ${starsHtml}
+                        <span class="level-best-score">Best: ${saved.bestScore}</span>
+                      </div>
                     </div>
                   </div>
-                </div>
-                <p class="level-desc">${level.description}</p>
-                <ul class="level-features">
-                  ${level.features.map((f) => `<li>${f}</li>`).join('')}
-                </ul>
-                <div class="level-card-footer" id="level-play-slot-${level.id}"></div>
-              </article>
-            `;
-          }).join('')}
+                  <p class="level-desc">${level.description}</p>
+                  <ul class="level-features">
+                    ${level.features.map((f) => `<li>${f}</li>`).join('')}
+                  </ul>
+                  <div class="level-card-footer" id="level-play-slot-${level.id}"></div>
+                </article>
+              `;
+            }).join('')}
+          </div>
         </div>
       </section>
     `;

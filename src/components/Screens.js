@@ -1,4 +1,5 @@
 import { Icons } from '../utils/Icons.js';
+import { LEVELS } from '../game/Levels.js';
 import { createGoldButton, createNavyButton } from './Buttons.js';
 
 /**
@@ -315,8 +316,10 @@ export class ScreenManager {
 
         <div class="lb-filters">
           <button type="button" class="btn-navy lb-filter active" data-filter="all">All Levels</button>
-          <button type="button" class="btn-navy lb-filter" data-filter="1">Level 1</button>
-          <button type="button" class="btn-navy lb-filter" data-filter="2">Level 2</button>
+          <select id="lb-level-select" class="fantasy-input lb-level-select" aria-label="Filter by level">
+            <option value="all">Filter: All 10 Levels</option>
+            ${LEVELS.map((lvl) => `<option value="${lvl.id}">Level ${lvl.id}: ${lvl.name}</option>`).join('')}
+          </select>
         </div>
 
         <div class="lb-list" id="leaderboard-rows"></div>
@@ -327,13 +330,18 @@ export class ScreenManager {
 
     renderList();
 
-    this.modalLayer.querySelectorAll('.lb-filter').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        this.modalLayer.querySelectorAll('.lb-filter').forEach((b) => b.classList.remove('active'));
-        btn.classList.add('active');
-        filter = btn.dataset.filter;
-        renderList();
-      });
+    const allBtn = this.modalLayer.querySelector('.lb-filter');
+    const levelSelect = this.modalLayer.querySelector('#lb-level-select');
+    allBtn.addEventListener('click', () => {
+      allBtn.classList.add('active');
+      levelSelect.value = 'all';
+      filter = 'all';
+      renderList();
+    });
+    levelSelect.addEventListener('change', () => {
+      filter = levelSelect.value;
+      allBtn.classList.toggle('active', filter === 'all');
+      renderList();
     });
 
     const slot = this.modalLayer.querySelector('#lb-actions-slot');

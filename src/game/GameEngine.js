@@ -162,7 +162,7 @@ export class GameEngine {
     }
 
     if (result.nodeCaptured) {
-      const nodePoints = this.score.addPoints(this.level.id === 2 ? 45 : 35);
+      const nodePoints = this.score.addPoints(32 + this.level.id * 5);
       this.hud.updateScoreDisplay(this.score);
       this.audio?.playNodeCapture?.(this.score.combo);
       this.particles.emitNodeBurst(x, y, false);
@@ -173,7 +173,7 @@ export class GameEngine {
     if (result.passEvent) {
       const passRes = this.score.recordPassResult({
         clean: result.passEvent.clean,
-        basePoints: this.level.id === 2 ? 180 : 140,
+        basePoints: 125 + this.level.id * 18,
       });
       this.hud.updateScoreDisplay(this.score);
       this.hud.updateComboDisplay(this.score, passRes.clean);

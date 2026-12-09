@@ -7,9 +7,17 @@ Operate a steam-powered articulated copper-and-bronze pantograph in a bright geo
 ## Features
 
 - **Articulated Mechanical Pantograph**: Real-time 2-bone inverse kinematics linkage arms, rotating turret pedestal, glowing cyan power core, and responsive stylus nozzle.
-- **Two Distinct Playable Levels**:
-  - **Level 1 — Calm Geyser Basin**: Beginner-friendly single-circuit 8-tooth gear blueprint, guided visual step cues, generous accuracy tolerance, and mild steam pressure.
-  - **Level 2 — Eruption Zone**: Advanced multi-node compound clockwork gear + inner star conduit, tighter tolerances, faster pressure cycles, and dual-vent active geyser eruptions.
+- **Ten Progressive Playable Levels**:
+  1. **Level 1 — Calm Geyser Basin**: Guided 8-tooth gear blueprint with gentle steam pressure.
+  2. **Level 2 — Whispering Springs**: 6-blade hexagonal crystal turbine alignment.
+  3. **Level 3 — Copper Aqueduct**: 16-node notched octagonal pressure valve seal.
+  4. **Level 4 — Azure Vent Ridge**: 8-point geothermal compass star.
+  5. **Level 5 — Piston Foundry**: 10-tooth precision cog with dual concurrent geyser vents.
+  6. **Level 6 — Obsidian Boiler**: Pressurized twin-chamber hourglass conduit.
+  7. **Level 7 — Skyship Dockyard**: Swept 6-blade aerodynamic rotor propeller.
+  8. **Level 8 — Eruption Zone**: Multi-node outer clockwork crown & inner diamond conduit.
+  9. **Level 9 — Magma Caldera**: 10-tooth escapement ring + inner triad lock with triple vents.
+  10. **Level 10 — Grand Geothermal Core**: Master 12-tooth sun-gear & 5-point pentagram resonance circuit.
 - **Core Gameplay Mechanics**:
   - Real-time perpendicular-distance tracing accuracy & blueprint coverage calculation.
   - Sequential clean passes award **+10s bonus time**, boost **Combo Multipliers** (`x1` up to `x8`), and burst score bonuses.

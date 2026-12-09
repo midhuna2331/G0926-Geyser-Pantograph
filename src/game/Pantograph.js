@@ -30,11 +30,20 @@ export class Pantograph {
       maxY: boardRect.y + boardRect.h + pad,
     };
 
-    const dxMax = Math.max(Math.abs(this.bounds.maxX - this.baseX), Math.abs(this.bounds.minX - this.baseX));
-    const dyMax = Math.max(Math.abs(this.bounds.maxY - this.baseY), Math.abs(this.bounds.minY - this.baseY));
-    const maxReach = Math.hypot(dxMax, dyMax) + 60;
-    this.upperLen = maxReach * 0.54;
-    this.foreLen = maxReach * 0.52;
+    const shoulderX = this.baseX + 8;
+    const shoulderY = this.baseY - 68;
+    const corners = [
+      [this.bounds.minX, this.bounds.minY],
+      [this.bounds.maxX, this.bounds.minY],
+      [this.bounds.minX, this.bounds.maxY],
+      [this.bounds.maxX, this.bounds.maxY],
+    ];
+    const maxCornerDist = Math.max(
+      ...corners.map(([cx, cy]) => Math.hypot(cx - shoulderX, cy - shoulderY)),
+    );
+    const maxReach = maxCornerDist + 24;
+    this.upperLen = maxReach * 0.52;
+    this.foreLen = maxReach * 0.5;
   }
 
   snapTo(x, y) {

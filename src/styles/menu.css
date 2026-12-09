@@ -176,6 +176,7 @@
   margin-top: 3px;
   padding: 2px 8px;
   font-size: 0.65rem;
+  white-space: nowrap;
 }
 
 /* Level Selection Cards */
@@ -269,10 +270,16 @@
   color: var(--cyan-core);
 }
 
+.badge-warn {
+  background: rgba(255, 200, 60, 0.18);
+  border: 1px solid rgba(255, 217, 112, 0.6);
+  color: var(--gold-bright);
+}
+
 .badge-danger {
-  background: rgba(255, 136, 36, 0.18);
-  border: 1px solid rgba(255, 164, 56, 0.65);
-  color: #ffc56b;
+  background: rgba(255, 110, 46, 0.22);
+  border: 1px solid rgba(255, 136, 72, 0.7);
+  color: #ffb894;
 }
 
 .level-stars-row {
@@ -357,18 +364,69 @@
 
 /* Level Selector Layout */
 .level-select-panel {
-  width: min(920px, 94vw);
-  padding: clamp(22px, 3vw, 34px);
+  width: min(980px, 95vw);
+  max-height: 90vh;
+  padding: clamp(18px, 2.5vw, 30px);
   display: flex;
   flex-direction: column;
-  gap: 22px;
+  gap: 16px;
   animation: modalFadeIn 0.35s var(--ease-snappy);
+}
+
+.level-header-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.level-summary-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: var(--radius-pill);
+  background: rgba(6, 18, 40, 0.88);
+  border: 1.5px solid rgba(255, 217, 112, 0.5);
+  font-size: 0.88rem;
+  color: var(--text-light);
+}
+
+.level-summary-pill strong {
+  font-family: var(--font-num);
+  font-size: 1rem;
+  color: var(--gold-bright);
+}
+
+.summary-sep {
+  color: var(--text-muted);
+}
+
+.level-cards-scroll {
+  overflow-y: auto;
+  padding-right: 6px;
+  max-height: calc(90vh - 125px);
+}
+
+.level-cards-scroll::-webkit-scrollbar {
+  width: 8px;
+}
+
+.level-cards-scroll::-webkit-scrollbar-track {
+  background: rgba(6, 17, 38, 0.65);
+  border-radius: 999px;
+}
+
+.level-cards-scroll::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #f4b324, #9c5607);
+  border-radius: 999px;
 }
 
 .level-cards-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 20px;
+  gap: 16px;
+  padding: 2px;
 }
 
 /* Modal Backdrop & Dialogs */
@@ -529,7 +587,13 @@
 .lb-filters {
   display: flex;
   justify-content: center;
-  gap: 8px;
+  align-items: center;
+  gap: 10px;
+}
+
+.lb-level-select {
+  max-width: 280px;
+  cursor: pointer;
 }
 
 .lb-filter {

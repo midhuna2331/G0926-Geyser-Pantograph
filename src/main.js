@@ -1,6 +1,7 @@
 import './styles/main.css';
 import './styles/menu.css';
 import './styles/game.css';
+import { LEVELS } from './game/Levels.js';
 import { ScreenManager } from './components/Screens.js';
 import { LevelSelector } from './components/LevelSelector.js';
 import { HUD } from './components/HUD.js';
@@ -108,10 +109,10 @@ if (typeof document !== 'undefined') {
         storage.recordLevelResult(summary);
         hud.hide();
         screens.showLevelCompleteModal(summary, {
-          hasNextLevel: summary.levelId === 1,
+          hasNextLevel: summary.levelId < LEVELS.length,
           onNextLevel: () => {
             audio.playClick();
-            engine.startLevel(2);
+            engine.startLevel(summary.levelId + 1);
           },
           onReplay: () => {
             audio.playClick();
