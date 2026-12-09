@@ -1,5 +1,35 @@
-// Entry point for G0926 – Geyser Pantograph
-const app = document.getElementById('app');
-if (app) {
-  app.dataset.ready = 'true';
+import './styles/main.css';
+import './styles/menu.css';
+import './styles/game.css';
+
+/**
+ * Bootstrap responsive game viewport container and layers.
+ */
+export function createAppShell(root) {
+  root.innerHTML = `
+    <div class="game-shell" id="game-shell">
+      <canvas id="bg-canvas" aria-hidden="true"></canvas>
+      <canvas id="game-canvas" aria-label="Geyser Pantograph tracing board"></canvas>
+      <div id="hud-layer" class="gameplay-hud hidden"></div>
+      <div id="menu-layer" class="screen-layer"></div>
+      <div id="level-layer" class="screen-layer hidden"></div>
+      <div id="modal-layer" class="modal-backdrop hidden"></div>
+    </div>
+  `;
+  return {
+    shell: root.querySelector('#game-shell'),
+    bgCanvas: root.querySelector('#bg-canvas'),
+    gameCanvas: root.querySelector('#game-canvas'),
+    hudLayer: root.querySelector('#hud-layer'),
+    menuLayer: root.querySelector('#menu-layer'),
+    levelLayer: root.querySelector('#level-layer'),
+    modalLayer: root.querySelector('#modal-layer'),
+  };
+}
+
+if (typeof document !== 'undefined') {
+  const root = document.getElementById('app');
+  if (root) {
+    createAppShell(root);
+  }
 }
