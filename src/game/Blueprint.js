@@ -229,6 +229,18 @@ export class Blueprint {
         ctx.shadowBlur = 0;
       } else if (isTarget) {
         this.drawNodeBeacon(ctx, node.x, node.y, time, true);
+      } else if (
+        this.levelConfig.multiNodeConduitIndex &&
+        i >= this.levelConfig.multiNodeConduitIndex
+      ) {
+        // Highlight inner multi-node conduit junctions distinctly
+        ctx.fillStyle = 'rgba(255, 198, 64, 0.85)';
+        ctx.strokeStyle = 'rgba(72, 42, 8, 0.85)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(node.x, node.y, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
       } else if (i % 2 === 0) {
         ctx.fillStyle = 'rgba(72, 66, 60, 0.55)';
         ctx.beginPath();

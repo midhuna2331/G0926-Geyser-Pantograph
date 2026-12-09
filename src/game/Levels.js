@@ -102,6 +102,16 @@ export const LEVELS = [
     scoreThresholds: { twoStar: 1000, threeStar: 1750 },
     nodes: buildCompoundClockworkNodes(),
     closedCircuit: true,
+    guided: false,
+    multiNodeConduitIndex: 32,
+    guideSteps: [
+      'Pass 1/6: Trace the upper-right outer gear crown!',
+      'Pass 2/6: Sweep down the right flank—watch for dual vents!',
+      'Pass 3/6: Connect the lower-left gear teeth cleanly.',
+      'Pass 4/6: Complete the outer crown and bridge into the inner star conduit!',
+      'Pass 5/6: Trace the eastern inner diamond conduit nodes!',
+      'Pass 6/6: Finish the western inner conduit back to the start node!',
+    ],
     guideHint: 'Trace the outer crown, then bridge the inner star conduit while dodging vents!',
   },
 ];
