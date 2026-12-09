@@ -1,8 +1,174 @@
+import { getLevelById } from './Levels.js';
+import { Blueprint } from './Blueprint.js';
+import { Pantograph } from './Pantograph.js';
+import { Timer } from './Timer.js';
+import { Score } from './Score.js';
+
 /**
- * Main game loop and state coordinator.
+ * Main game loop and gameplay coordinator for G0926 – Geyser Pantograph.
  */
 export class GameEngine {
-  constructor() {
+  constructor({ gameCanvas, hud, environment, audio, storage, onLevelComplete, onGameOver, onExitToMenu }) {
+    this.canvas = gameCanvas;
+    this.ctx = gameCanvas.getContext('2d');
+    this.hud = hud;
+    this.environment = environment;
+    this.audio = audio;
+    this.storage = storage;
+    this.callbacks = {
+      onLevelComplete: onLevelComplete || (() => {}),
+      onGameOver: onGameOver || (() => {}),
+      onExitToMenu: onExitToMenu || (() => {}),
+    };
+
+    this.level = getLevelById(1);
+    this.blueprint = new Blueprint(this.level);
+    this.pantograph = new Pantograph();
+    this.timer = new Timer(this.level.timeLimit);
+    this.score = new Score();
+
     this.running = false;
+    this.paused = false;
+    this.time = 0;
+    this.pointerDown = false;
+    this.hoverAssist = false;
+    this.rafId = null;
+    this.lastFrameTime = 0;
+
+    this.width = 1280;
+    this.height = 720;
+
+    this.bindPointerEvents();
+  }
+
+  bindPointerEvents() {
+    const getPos = (e) => {
+      const rect = this.canvas.getBoundingClientRect();
+      return {
+        x: e.clientX - rect.left,
+        y: e.clientY - rect.top,
+      };
+    };
+
+    this._onPointerDown = (e) => {
+      if (!this.running || this.paused) return;
+      this.pointerDown = true;
+      this.pantograph.active = true;
+      this.canvas.setPointerCapture?.(e.pointerId);
+      const pos = getPos(e);
+      this.pantograph.setTarget(pos.x, pos.y);
+      this.onStylusMoved(pos.x, pos.y, true);
+    };
+
+    this._onPointerMove = (e) => {
+      if (!this.running || this.paused) return;
+      const pos = getPos(e);
+      if (this.pointerDown || this.hoverAssist) {
+        this.pantograph.active = true;
+        this.pantograph.setTarget(pos.x, pos.y);
+        this.onStylusMoved(pos.x, pos.y, true);
+      } else {
+        // Gentle idle tracking when cursor hovers near board without dragging
+        this.pantograph.active = false;
+      }
+    };
+
+    this._onPointerUp = (e) => {
+      this.pointerDown = false;
+      if (!this.hoverAssist) {
+        this.pantograph.active = false;
+      }
+      this.canvas.releasePointerCapture?.(e.pointerId);
+    };
+
+    this.canvas.addEventListener('pointerdown', this._onPointerDown);
+    this.canvas.addEventListener('pointermove', this._onPointerMove);
+    window.addEventListener('pointerup', this._onPointerUp);
+    window.addEventListener('pointercancel', this._onPointerUp);
+  }
+
+  onStylusMoved(x, y, isTracing) {
+    // Tracing evaluator hooked in Commit 18
+    void x;
+    void y;
+    void isTracing;
+  }
+
+  resize() {
+    const parent = this.canvas.parentElement;
+    if (!parent) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    this.width = parent.clientWidth;
+    this.height = parent.clientHeight;
+    this.canvas.width = Math.floor(this.width * dpr);
+    this.canvas.height = Math.floor(this.height * dpr);
+    this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    this.blueprint.updateLayout(this.width, this.height);
+    this.pantograph.configureForBoard(this.blueprint.boardRect, this.width, this.height);
+  }
+
+  startLevel(levelId) {
+    this.level = getLevelById(levelId);
+    this.environment?.setTheme(this.level.id);
+    this.blueprint = new Blueprint(this.level);
+    this.timer.reset(this.level.timeLimit);
+    this.score.reset();
+
+    this.resize();
+    if (this.blueprint.worldNodes.length > 0) {
+      const startNode = this.blueprint.worldNodes[0];
+      this.pantograph.snapTo(startNode.x, startNode.y);
+    }
+
+    this.hud.render(this.level);
+    this.hud.updateTimerDisplay(this.timer);
+    this.hud.updateScoreDisplay(this.score);
+    this.hud.updateComboDisplay(this.score);
+    this.blueprint.renderHologramPreview(this.hud.els.blueprintCanvas, null);
+
+    this.paused = false;
+    this.running = true;
+    this.lastFrameTime = performance.now();
+    cancelAnimationFrame(this.rafId);
+    this.rafId = requestAnimationFrame((t) => this.loop(t));
+  }
+
+  stop() {
+    this.running = false;
+    cancelAnimationFrame(this.rafId);
+    this.ctx.clearRect(0, 0, this.width, this.height);
+  }
+
+  resetTrace() {
+    if (!this.running) return;
+    if (this.blueprint.worldNodes.length > 0) {
+      const startNode = this.blueprint.worldNodes[0];
+      this.pantograph.snapTo(startNode.x, startNode.y);
+    }
+    this.hud.setToast('Trace reset to start node', 'cyan');
+  }
+
+  loop(now) {
+    if (!this.running) return;
+    const dt = Math.min((now - this.lastFrameTime) / 1000, 0.05);
+    this.lastFrameTime = now;
+
+    if (!this.paused) {
+      this.update(dt);
+    }
+    this.render();
+    this.rafId = requestAnimationFrame((t) => this.loop(t));
+  }
+
+  update(dt) {
+    this.time += dt;
+    this.pantograph.update(dt);
+  }
+
+  render() {
+    this.ctx.clearRect(0, 0, this.width, this.height);
+    this.blueprint.renderBoard(this.ctx, null, this.time);
+    this.pantograph.render(this.ctx, this.time);
   }
 }
