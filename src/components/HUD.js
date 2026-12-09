@@ -183,6 +183,13 @@ export class HUD {
     this.els.timerPill?.classList.toggle('timer-urgent', timer.isUrgent());
   }
 
+  flashTimeBonus(seconds = 10) {
+    if (!this.els.timerPill) return;
+    this.els.timerPill.classList.add('timer-bonus-flash');
+    this.setToast(`+${seconds}s Bonus Time!`, 'cyan');
+    setTimeout(() => this.els.timerPill?.classList.remove('timer-bonus-flash'), 500);
+  }
+
   updateScoreDisplay(score) {
     if (!this.els.scoreValue) return;
     this.els.scoreValue.textContent = score.getFormatted();

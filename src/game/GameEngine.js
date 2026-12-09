@@ -168,8 +168,12 @@ export class GameEngine {
       this.hud.updateComboDisplay(this.score, passRes.clean);
 
       if (passRes.clean) {
+        this.timer.addBonus(10);
+        this.hud.updateTimerDisplay(this.timer);
+        this.hud.flashTimeBonus(10);
+        this.audio?.playCleanPass?.();
         this.onCleanPassReward?.(x, y, passRes);
-        this.hud.setToast(`Clean Pass! +${passRes.gained} pts • Combo x${passRes.combo}`, 'gold');
+        this.hud.setToast(`Clean Pass! +10s & +${passRes.gained} pts (x${passRes.combo})`, 'gold');
       } else {
         this.hud.setToast('Pass imprecise — Combo reset to x1', 'danger');
       }
@@ -291,6 +295,28 @@ export class GameEngine {
     this.time += dt;
     this.handleKeyboardMovement(dt);
     this.pantograph.update(dt);
+
+    const expired = this.timer.update(dt);
+    this.hud.updateTimerDisplay(this.timer);
+    if (expired) {
+      this.triggerGameOver('Time Expired! The geothermal shift ended.');
+    }
+  }
+
+  triggerGameOver(reason = 'Time Expired!') {
+    if (!this.running) return;
+    this.running = false;
+    cancelAnimationFrame(this.rafId);
+    this.audio?.playDefeat?.();
+    this.callbacks.onGameOver({
+      levelId: this.level.id,
+      levelName: this.level.name,
+      score: this.score.value,
+      accuracy: this.tracing?.accuracy ?? 0,
+      coverage: this.tracing?.getCoveragePercent() ?? 0,
+      bestCombo: this.score.bestCombo,
+      reason,
+    });
   }
 
   render() {

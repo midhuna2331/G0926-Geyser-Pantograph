@@ -154,6 +154,11 @@
   color: #ff7c7c;
 }
 
+.hud-stat-pill.timer-bonus-flash {
+  border-color: var(--cyan-core);
+  box-shadow: 0 0 24px rgba(56, 246, 255, 0.85);
+}
+
 @keyframes urgentPulse {
   0%, 100% { box-shadow: 0 0 12px rgba(255, 68, 68, 0.45); }
   50% { box-shadow: 0 0 24px rgba(255, 68, 68, 0.9); }
