@@ -60,6 +60,21 @@ export class Score {
     return { accBonus, timeBonus, totalBonus };
   }
 
+  static calculateStars({ score, accuracy, bestCombo, levelConfig }) {
+    const thresholds = levelConfig?.scoreThresholds || { twoStar: 600, threeStar: 1100 };
+    if (
+      score >= thresholds.threeStar &&
+      accuracy >= 86 &&
+      (bestCombo >= 3 || accuracy >= 92)
+    ) {
+      return 3;
+    }
+    if (score >= thresholds.twoStar && accuracy >= 74) {
+      return 2;
+    }
+    return 1;
+  }
+
   getFormatted() {
     return this.value.toLocaleString('en-US');
   }

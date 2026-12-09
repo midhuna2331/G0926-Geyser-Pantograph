@@ -206,12 +206,20 @@ export class GameEngine {
     });
     this.hud.updateScoreDisplay(this.score);
 
+    const stars = Score.calculateStars({
+      score: this.score.value,
+      accuracy: validation.accuracy,
+      bestCombo: this.score.bestCombo,
+      levelConfig: this.level,
+    });
+
     this.running = false;
     cancelAnimationFrame(this.rafId);
     const summary = {
       levelId: this.level.id,
       levelName: this.level.name,
       score: this.score.value,
+      stars,
       accuracy: validation.accuracy,
       coverage: validation.coveragePercent,
       bestCombo: this.score.bestCombo,
