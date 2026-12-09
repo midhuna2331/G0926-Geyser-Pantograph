@@ -218,6 +218,22 @@ export class HUD {
     }
   }
 
+  updateSteamDisplay(steamPressure) {
+    const ratio = steamPressure.getRatio();
+    const pct = steamPressure.getPercent();
+    if (this.els.pressurePct) {
+      this.els.pressurePct.textContent = `${pct}%`;
+    }
+    if (this.els.pressureFill) {
+      this.els.pressureFill.style.width = `${pct}%`;
+    }
+    if (this.els.needleGroup) {
+      // Needle sweeps from -120 deg (0%) to +120 deg (100%)
+      const angle = -120 + ratio * 240;
+      this.els.needleGroup.setAttribute('transform', `rotate(${angle.toFixed(1)} 50 50)`);
+    }
+  }
+
   setToast(message, tone = 'cyan') {
     if (!this.els.statusToast) return;
     this.els.statusToast.textContent = message;

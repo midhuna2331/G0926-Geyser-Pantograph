@@ -4,6 +4,7 @@ import { Pantograph } from './Pantograph.js';
 import { Tracing } from './Tracing.js';
 import { Timer } from './Timer.js';
 import { Score } from './Score.js';
+import { SteamPressure } from './SteamPressure.js';
 
 /**
  * Main game loop and gameplay coordinator for G0926 – Geyser Pantograph.
@@ -28,6 +29,7 @@ export class GameEngine {
     this.tracing = new Tracing(this.blueprint, this.level);
     this.timer = new Timer(this.level.timeLimit);
     this.score = new Score();
+    this.steam = new SteamPressure(this.level);
 
     this.running = false;
     this.paused = false;
@@ -239,6 +241,7 @@ export class GameEngine {
     this.blueprint = new Blueprint(this.level);
     this.timer.reset(this.level.timeLimit);
     this.score.reset();
+    this.steam.reset(this.level);
 
     this.resize();
     this.tracing = new Tracing(this.blueprint, this.level);
@@ -252,6 +255,7 @@ export class GameEngine {
     this.hud.updateScoreDisplay(this.score);
     this.hud.updateComboDisplay(this.score);
     this.hud.updateTracingDisplay(this.tracing, this.level.minCompletionCoverage);
+    this.hud.updateSteamDisplay(this.steam);
     this.blueprint.renderHologramPreview(this.hud.els.blueprintCanvas, this.tracing);
 
     this.paused = false;
@@ -300,7 +304,11 @@ export class GameEngine {
     this.hud.updateTimerDisplay(this.timer);
     if (expired) {
       this.triggerGameOver('Time Expired! The geothermal shift ended.');
+      return;
     }
+
+    this.steam.update(dt, this.pantograph.active, this.blueprint.boardRect);
+    this.hud.updateSteamDisplay(this.steam);
   }
 
   triggerGameOver(reason = 'Time Expired!') {
